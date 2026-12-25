@@ -12,7 +12,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Padre do Quiz"><meta property="og:title" content="Padre do Quiz"><meta property="og:url" content="https://padredoquiz.com.br/">
 <meta property="og:description" content="Venha aprender mais sobre a fé católica, uma pergunta por vez. É grátis.">
 <meta property="og:image" content="https://padredoquiz.com.br/compartilhar.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Logo do Padre do Quiz"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone-iphone.png"><link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-title" content="Padre do Quiz">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--papel:#fbf6ee;--carta:#fff;--tinta:#2a1714;--suave:#6d5450;--ouro:#b08a2e;--linha:#eadfcd;--certo:#1f6b43;--certo2:#eaf6ee;--erro:#a3271f;--erro2:#fdeeec;
@@ -154,6 +154,10 @@ summary{cursor:pointer;padding:12px 0;font-weight:500;color:var(--c)}
 .aviso{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 4px;padding:12px 14px;text-align:left;font:400 16px/1.35 var(--texto);color:var(--tinta);background:linear-gradient(100deg,#fff9e6,#ffecb8);border:1.5px solid #e0bf62;border-radius:14px}
 .aviso span{flex:1;min-width:0}.aviso b{font-weight:600}.aviso small{display:block;margin-top:2px;font-size:15px;font-weight:500;color:#7a4b00}.aviso .sl{flex:none;width:48px;height:48px;margin:0;font-size:19px}.aviso .sl.outro{border-color:var(--c3);background:linear-gradient(145deg,var(--c2),var(--c));color:#fff}
 .aviso::after{content:"";flex:none;width:9px;height:9px;border:solid #8a5600;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+/* passo a passo de "Salvar no celular" */
+.passos{list-style:none;margin:14px 0;padding:0;counter-reset:p}.passos li{counter-increment:p;position:relative;padding:7px 0 7px 48px;min-height:48px}.passos li::before{content:counter(p);position:absolute;left:0;top:5px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--t);font-weight:700}.passos svg{width:25px;height:25px;margin:0 3px;vertical-align:-6px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+/* o vídeo ocupa a altura que sobra na janela, e nada fica em cima dele, porque os passos estão escritos na imagem */
+#guia .filme{display:flex;flex-direction:column;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);padding:16px 18px 6px;text-align:center}.filme:focus{outline:0}.filme h2{margin:0 0 10px}.filme video{flex:0 1 calc((min(460px,100vw - 36px) - 38px)*16/9);min-height:200px;margin:0 auto 12px;aspect-ratio:9/16;border-radius:16px;background:#2a1714}.filme .b1,.filme .b2{margin:0 0 8px}.filme .b2 svg{width:22px;height:22px;margin-right:8px;vertical-align:-5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.filme .elo{margin:0;align-self:center}
 .rostinho{display:block;width:92px;height:92px;margin:0 auto 10px;border-radius:50%;box-shadow:0 0 0 4px #ffb347,0 0 0 7px #f28c1a}
 h3.dois{display:flex;justify-content:space-between;gap:12px}
 #guia .carta{max-height:calc(100vh - 36px);overflow:auto}
@@ -618,6 +622,7 @@ function icone(k) {
     perguntas: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.500 10h7M8.500 14h7M8.500 18h4"/>', trazer: '<path d="M12 3v11m0 0 4-4m-4 4-4-4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
     conta: '<circle cx="12" cy="12" r="4"/><path d="M16 8v5a2.500 2.500 0 0 0 5 0v-1a9 9 0 1 0-3.600 7.200"/>', artes: '<rect x="6" y="2.500" width="12" height="19" rx="2"/><path d="m6 17 4-4 3 3 2-2 3 3"/><circle cx="13.500" cy="8" r="1.500"/>',
     avaliar: '<circle cx="10.500" cy="10.500" r="7"/><path d="M15.700 15.700 21 21M10.500 7v4M10.500 13.600v.1"/>',
+    salvar: '<rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 6.500v7m0 0 3-3m-3 3-3-3M10.500 18.300h3"/>',
     painel: '<path d="M3.500 20.500h17M7 16.500v-5M12 16.500v-11M17 16.500V9"/>',
     pessoas: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.7-3.300 3.200-5 6.500-5s5.800 1.700 6.500 5M16 4.700a3.500 3.500 0 0 1 0 6.600M18 15.300c2 .7 3.200 2.300 3.600 4.700"/>', ajustes: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'
   };
@@ -638,7 +643,7 @@ function semAbrir(e) { mostrarInicio('<div class="carta falhou">' + RECADO + '<b
 function telaEntrada(aviso) {
   if (!publico.nomeQuiz) { espera(); return abrirPublico().then(function () { telaEntrada(aviso); }).catch(semAbrir); }
   mostrarInicio('<form class="carta" data-f="entrar"><h2>' + (linkServos ? SERVOS_T : 'Entrar') + '</h2>' + (linkServos ? '<p class="leve">Entre com o seu cadastro. Depois é só confirmar.</p>' : '') + campoU('apelido', 'Nome de usuário') + campoOlho('senha', 'Senha', 'autocomplete="current-password" required') +
-    '<label class="marcar"><input type="checkbox" id="fica"> Continuar conectado neste celular</label>' + RECADO + '<button class="b1">Entrar</button>' + (semVagas() ? '' : '<button type="button" class="b2" data-v="cadastro">Primeira vez aqui</button>') +
+    '<label class="marcar"><input type="checkbox" id="fica"' + (NO_APP ? ' checked' : '') + '> Continuar conectado neste celular</label>' + RECADO + '<button class="b1">Entrar</button>' + (semVagas() ? '' : '<button type="button" class="b2" data-v="cadastro">Primeira vez aqui</button>') +
     '<div style="margin-top:8px"><button type="button" class="elo" data-v="esqueci">Esqueci minha senha</button>' + (publico.temParoco === false ? '<button type="button" class="elo" data-v="primeiro">Primeiro acesso do pároco</button>' : '') + (linkServos ? NAO_SERVO : '') + '</div></form>');
   if (aviso) recado(aviso);
 }
@@ -846,9 +851,9 @@ function telaInicio() {
     mostrarInicio(cartaoChamada() + '<section class="carta"><h2>Olá, ' + arroba(r.apelido, r.selo) + (r.selo ? '' : '!') + '</h2>' + (r.perfil === 'paroco' ? '<button class="b1" data-modo="usuario" style="margin-bottom:6px">Modo usuário</button><p class="leve" style="margin-bottom:14px">Para ver e responder como um participante comum.</p>' : '') + (r.dia ? '<button class="b2" data-v="dia">Responder ao Quiz Senha</button>' : '') + avisoLugar(r.lugares) + avisoAutor(r.autor) +
       '<div class="numeros" style="margin-top:14px"><div><b>' + r.pontosMes + '</b><span>pontos no mês</span></div><div><b>' + r.dias + '</b><span>' + (r.dias === 1 ? 'dia seguido' : 'dias seguidos') + '</span></div><div><b>' + r.recorde + '</b><span>seu recorde</span></div></div>' + (r.dias >= 3 ? '<button class="elo" data-arte="dias">Compartilhar os meus ' + r.dias + ' dias seguidos</button>' : '') +
       (prox ? '<button class="b1" data-jogar="' + esc(prox.id) + '">' + (prox.certas ? 'Continuar: ' : 'Quiz: ') + esc(prox.titulo) + '</button>' : QUIZ.teste || (r.domingos.length && !r.missoes.length) ? '' : '<p class="leve" style="margin-top:16px">' + (r.missoes.length ? (r.missoes.some(fezHoje) ? 'Por hoje é só. Amanhã tem mais!' : r.missoes.every(function (m) { return m.certas === m.total; }) ? 'Você acertou tudo o que está aberto. Muito bem!' : 'Você já respondeu a tudo o que está aberto. Dá para treinar em Missões.') : 'Ainda não há missão aberta.') + '</p>') + '</section><div id="domingos">' + cartaoDomingo(r.domingos) + '</div>' + cartaoJornadas(r) + recomeco +
-      '<section class="carta"><div class="apps">' + (QUIZ.teste && !r.missoes.some(function (m) { return m.trilha !== 'Jornadas'; }) ? '' : app('missoes', 'Missões', 'missoes')) + app('colocacao', 'Colocação', 'colocacao') + (r.perfil === 'participante' ? (QUIZ.amigos ? app('amigos', 'Amigos de Quiz', 'amigos', r.pedidosAmizade) : '') + app('sugerir', 'Sugerir pergunta', 'sugerir') : '') + (r.convite ? app('convidar', 'Convidar um amigo', 'convidar') : '') + app('distintivos', 'Distintivos', 'distintivos') + app('cadastro', 'Meu cadastro', 'meu') + app('guia', 'Como funciona', 'guia') + (contaIgreja() ? '<a class="app" href="' + esc(contaIgreja()) + '" target="_blank" rel="noopener"><i>' + icone('conta') + '</i>Nosso Instagram</a>' : '') + '</div></section>' +
+      '<section class="carta"><div class="apps">' + (QUIZ.teste && !r.missoes.some(function (m) { return m.trilha !== 'Jornadas'; }) ? '' : app('missoes', 'Missões', 'missoes')) + app('colocacao', 'Colocação', 'colocacao') + (r.perfil === 'participante' ? (QUIZ.amigos ? app('amigos', 'Amigos de Quiz', 'amigos', r.pedidosAmizade) : '') + app('sugerir', 'Sugerir pergunta', 'sugerir') : '') + (r.convite ? app('convidar', 'Convidar um amigo', 'convidar') : '') + app('distintivos', 'Distintivos', 'distintivos') + app('cadastro', 'Meu cadastro', 'meu') + app('guia', 'Como funciona', 'guia') + (CELULAR && !NO_APP ? app('salvar', 'Salvar no celular', 'salvar') : '') + (contaIgreja() ? '<a class="app" href="' + esc(contaIgreja()) + '" target="_blank" rel="noopener"><i>' + icone('conta') + '</i>Nosso Instagram</a>' : '') + '</div></section>' +
       (equipe ? '<section class="carta"><h2>' + (r.perfil === 'paroco' ? 'Modo pároco' : 'Coordenação') + '</h2>' + '<div class="apps" style="margin-top:14px">' + (r.perfil === 'paroco' ? (r.avaliar ? app('avaliar', 'Para avaliar', 'admAvaliar', r.avaliar) : '') + app('painel', 'Painel', 'admPainel') : '') + app('perguntas', 'Missões e perguntas', 'admPerguntas', r.emRevisao) + app('trazer', 'Trazer perguntas', 'admTrazer') + (r.perfil === 'paroco' ? app('sugerir', 'Perguntas sugeridas', 'admSugestoes', r.sugestoes) + app('problema', 'Problemas contados', 'admProblemas', r.problemas) : '') + app('pessoas', 'Pessoas', 'admPessoas', r.pendencias) + app('colocacao', 'Colocação completa', 'admColocacao') + (r.perfil === 'paroco' ? app('artes', 'Artes para postar', 'admArtes') + app('ajustes', 'Ajustes', 'admAjustes') : '') + '</div></section>' : '') + convite() + RECADO);
-    rodarCena(); if (guarda.ler('quizGuia') !== QUIZ.versaoGuia) guia(0); else convidarASugerir();
+    rodarCena(); if (guarda.ler('quizGuia') !== QUIZ.versaoGuia) guia(0); else if (!ensinarASalvar()) convidarASugerir();
   }).catch(function (e) { if (!e.sair) { mostrarInicio('<div class="carta">' + RECADO + '<button class="b1" data-v="inicio">Tentar de novo</button></div>'); recado(e.message); } else if (!e.quieto) telaEntrada(); });
 }
 function guia(i) {
@@ -1216,6 +1221,55 @@ function avisoAutor(a) { // a pergunta que a pessoa sugeriu pegou mais gente des
   if (!a || a.pontos <= Number(guarda.ler('quizPegou') || 0)) return '';
   return '<button class="aviso" data-pegou="' + a.pontos + '"><i class="sl outro" aria-hidden="true">+' + a.pontos + '</i><span>' + (a.perguntas > 1 ? 'As suas perguntas já pegaram ' : 'A sua pergunta já pegou ') + '<b>' + pl(a.pessoas, 'pessoa', 'pessoas') + '</b>!<small>+' + pl(a.pontos, 'ponto', 'pontos') + ' para você</small></span></button>';
 }
+// SALVAR NO CELULAR (pedido dele, 25/12/2026, 12h58): pelo app.webmanifest, o Quiz vira um ícone na tela do celular e abre como aplicativo.
+// No Android, o navegador avisa quando dá para instalar, e o botão abre a janela dele. No iPhone e dentro do Instagram esse aviso não existe: vale o passo a passo.
+var UA = navigator.userAgent, NO_APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+  IPHONE = /iPhone|iPad|iPod/.test(UA) || /Macintosh/.test(UA) && navigator.maxTouchPoints > 1, // o iPad se apresenta como Mac
+  DENTRO = /Instagram|FBA[NV]/.test(UA), // aberto dentro do Instagram ou do Facebook
+  CELULAR = IPHONE || /Android/.test(UA) || /X11; Linux/.test(UA) && navigator.maxTouchPoints > 1, // o último: celular de tela larga que pede a versão de computador
+  janelaInstalar = null;
+addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); janelaInstalar = ev; if ($('#salvando')) salvarNoCelular(true); else if ($('#instalarJa')) $('#instalarJa').hidden = false; });
+// O VÍDEO QUE APARECE AO ABRIR (pedido dele, 25/12/2026, 12h58): uma vez só em cada celular, no início; depois, fica no botão "Salvar no celular".
+function ensinarASalvar() {
+  if (!CELULAR || NO_APP || guarda.ler('quizSalvar') || $('#porcima').innerHTML) return false;
+  if (DENTRO) { guarda.por('quizSalvar', '1', true); comoSalvar('Agora não'); } else videoSalvar();
+  return true;
+}
+function videoSalvar() { // sem toque, o navegador só deixa o vídeo começar mudo; por isso o botão da narração
+  var f = 'video/salvar-' + (IPHONE ? 'iphone' : 'android'), antes = document.activeElement; guarda.por('quizSalvar', '1', true);
+  $('#porcima').innerHTML = '<div id="guia" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="carta filme" tabindex="-1"><h2 id="gt">Salve o Quiz no celular</h2><video src="' + f + '.mp4" poster="' + f + '.jpg" muted loop playsinline aria-label="Vídeo com os passos para salvar o Quiz no celular. Tocar nele pausa e continua."></video><button class="b2" data-som></button>' +
+    '<button class="b1" id="instalarJa" data-v="salvar"' + (janelaInstalar ? '' : ' hidden') + '>Instalar agora</button><button class="elo" data-fechar>Agora não</button></div></div>';
+  var v = $('#guia video'), quieto = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection || {}).saveData; // quem poupa dados ou movimento começa pelo botão
+  v.muted = true; v.onclick = function () { if (v.paused) tocar(v); else v.pause(); }; v.onended = function () { botaoSom('Ouvir de novo'); };
+  botaoSom('Ouvir a narração'); if (!quieto) tocar(v); $('#guia .filme').focus({preventScroll: true}); $('#guia').volta = antes;
+}
+function tocar(v) { var p = v.play(); if (p) p.catch(function () {}); } // o celular pode recusar (pouca bateria): fica a capa, e o botão começa o vídeo
+function botaoSom(t, mudo) { $('#guia [data-som]').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="' + (mudo ? 'm16 9.500 5 5m0-5-5 5' : 'M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11') + '"/></svg>' + t; }
+function comSom() {
+  var v = $('#guia video'), liga = v.muted || v.ended; v.muted = !liga; v.loop = !liga;
+  if (liga) { v.currentTime = 0; tocar(v); } botaoSom(liga ? 'Tirar o som' : 'Ouvir a narração', liga);
+}
+function salvarNoCelular(soMostrar) {
+  guarda.por('quizSalvar', '1', true);
+  if (janelaInstalar && soMostrar !== true) { // a janela do navegador só abre uma vez por aviso
+    var j = janelaInstalar; janelaInstalar = null; j.prompt();
+    return j.userChoice.then(function (r) { if (r.outcome === 'accepted') cartaoSalvar('Pronto!', '<p>O ícone do Quiz vai aparecer na tela do seu celular.</p>' + PRIMEIRA_VEZ); });
+  }
+  if (janelaInstalar) return cartaoSalvar('Salvar no celular', '<p>O Quiz fica na tela do seu celular, como um aplicativo.</p>' + PRIMEIRA_VEZ + '<button class="b1" data-v="salvar">Instalar</button>', 'Agora não');
+  comoSalvar();
+}
+function comoSalvar(fecha) {
+  var P = DENTRO ? ['Você abriu o Quiz dentro do ' + (/Instagram/.test(UA) ? 'Instagram' : 'Facebook') + '. Toque nos três pontinhos, no alto da tela.', 'Escolha a opção de abrir no navegador.', 'Lá, entre no Quiz e toque de novo em <b>Salvar no celular</b>.'] :
+    IPHONE ? ['Toque em <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M8 10.500H5.500v10h13v-10H16"/></svg> <b>Compartilhar</b>. Se ele não aparecer, toque antes nos três pontinhos.', 'Desça a lista e toque em <b>Adicionar à Tela de Início</b>.', 'Toque em <b>Adicionar</b>.'] :
+      ['Toque nos três pontinhos <svg viewBox="7 0 10 24" style="width:11px" aria-hidden="true"><path d="M12 5v.1M12 12v.1M12 19v.1" stroke-width="3.500"/></svg> do navegador.', 'Toque em <b>Instalar e criar atalho</b> ou em <b>Adicionar à tela inicial</b>.', 'Toque em <b>Instalar</b>.'];
+  cartaoSalvar('Salvar no celular', '<p>O Quiz fica na tela do seu celular, como um aplicativo.</p><ol class="passos">' + P.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' + PRIMEIRA_VEZ + (DENTRO ? '' : '<button class="b1" data-v="verVideo">Ver o vídeo</button>'), fecha || DENTRO ? fecha : 'Fechar');
+}
+var PRIMEIRA_VEZ = '<p class="leve">Ao abrir por ele pela primeira vez, pode ser preciso entrar com o seu nome de usuário e a sua senha.</p>';
+function cartaoSalvar(titulo, corpo, fecha) {
+  var antes = document.activeElement;
+  $('#porcima').innerHTML = '<div id="guia" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="carta" id="salvando"><h2 id="gt">' + titulo + '</h2>' + corpo + '<button class="' + (fecha ? 'b2' : 'b1') + '" data-fechar>' + (fecha || 'Entendi') + '</button></div></div>';
+  $('#guia [data-fechar]').focus({preventScroll: true}); $('#guia').volta = antes;
+}
 function telaSugerir(aviso) {
   guarda.por('quizConvite', '1', true); $('#porcima').innerHTML = '';
   espera();
@@ -1501,7 +1555,7 @@ function telaAjustes(aviso) {
 }
 
 // ---------- toques e formulários ----------
-var TELAS = {inicio: telaInicio, servos: telaServos, dia: telaDia, entrada: telaEntrada, cadastro: telaCadastro, esqueci: telaEsqueci, pedirdirect: telaDirect, amigos: function () { return telaAmigos(); }, convidar: telaConvidar, sugerir: function () { return telaSugerir(); }, admSugestoes: function () { return telaSugestoes(); }, admProblemas: function () { return telaProblemas(); }, problema: telaProblema, privacidade: privacidade, comcodigo: telaCodigo, primeiro: telaPrimeiro, missoes: telaMissoes, colocacao: function () { return telaColocacao(); }, distintivos: telaDistintivos, meu: function () { return telaMeu(); }, guia: function () { guia(0); },
+var TELAS = {salvar: salvarNoCelular, verVideo: videoSalvar, inicio: telaInicio, servos: telaServos, dia: telaDia, entrada: telaEntrada, cadastro: telaCadastro, esqueci: telaEsqueci, pedirdirect: telaDirect, amigos: function () { return telaAmigos(); }, convidar: telaConvidar, sugerir: function () { return telaSugerir(); }, admSugestoes: function () { return telaSugestoes(); }, admProblemas: function () { return telaProblemas(); }, problema: telaProblema, privacidade: privacidade, comcodigo: telaCodigo, primeiro: telaPrimeiro, missoes: telaMissoes, colocacao: function () { return telaColocacao(); }, distintivos: telaDistintivos, meu: function () { return telaMeu(); }, guia: function () { guia(0); },
   admPainel: telaPainel, admAvaliar: function () { return telaAvaliar(); }, admPerguntas: telaAdmPerguntas, admTrazer: telaTrazer, admPessoas: telaPessoas, admColocacao: function () { return telaAdmColocacao(); }, admAjustes: telaAjustes, admArtes: telaArtes};
 ['focusin', 'focusout'].forEach(function (k) { document.addEventListener(k, function (ev) { document.body.classList.toggle('digitando', k === 'focusin' && ev.target.matches('textarea,select,input:not([type=checkbox]):not([type=radio])')); }); }); // com o teclado aberto, o ícone do Instagram sai da frente
 document.addEventListener('mousedown', function (ev) { if (ev.target.closest('[data-olho]')) ev.preventDefault(); }); // o teclado do celular continua aberto
@@ -1509,7 +1563,7 @@ document.addEventListener('click', function (ev) {
   var b = ev.target.closest('button'); if (!b) return; var d = b.dataset;
   if ('olho' in d) return verSenha(b, b.getAttribute('aria-pressed') !== 'true'); if ('casa' in d) return irParaCasa(d.casa === 'sim');
   if (d.selo) return verSelo(d.selo); if (d.v && b.closest('#guia')) fecharPorCima();
-  if (d.pegou) { guarda.por('quizPegou', d.pegou, true); telaSugerir(); } else if (d.v) TELAS[d.v](); else if (d.med) verDistintivos(Number(d.med)); else if (d.ondedo) verOndeDo(b); else if ('fechar' in d) fecharPorCima(); else if ('extrato' in d) telaExtrato(colAgora); else if ('colvolta' in d) telaColocacao.apply(null, colAgora.volta);
+  if (d.pegou) { guarda.por('quizPegou', d.pegou, true); telaSugerir(); } else if (d.v) TELAS[d.v](); else if (d.med) verDistintivos(Number(d.med)); else if (d.ondedo) verOndeDo(b); else if ('fechar' in d) fecharPorCima(); else if ('som' in d) comSom(); else if ('extrato' in d) telaExtrato(colAgora); else if ('colvolta' in d) telaColocacao.apply(null, colAgora.volta);
   else if (d.extratode) telaExtrato({adm: true, volta: d.per, onde: d.per === 'servos' ? 'Na competição dos servos.' : PERIODO[d.per] + '.', p: {pessoa: d.extratode, periodo: d.per === 'geral' ? 'geral' : 'mes', escopo: d.per === 'servos' ? 'servos' : ''}}); else if (d.guia) guia(Number(d.guia)); else if (d.jogar) jogar(d.jogar); else if ('op' in d) responder(Number(d.op)); else if ('proxima' in d) proxima(b); else if ('comecar' in d) telaPergunta(); else if (d.nivel) sortear(d.nivel, b); else if ('dica' in d) pedirDica(b); else if ('recomecar' in d) comBotao(b, function () { return pedir('recomecar').then(function () { guarda.por('quizGuia', ''); guarda.por('quizAprovadas', ''); return telaInicio(); }); }, 'Recomeçando…');
   else if (d.modo) comBotao(b, d.modo === 'usuario' ? modoUsuario : modoParoco);
   else if (d.aba) telaColocacao(d.aba, d.per, '', d.edicao); else if (d.amigo) acaoAmigo(b); else if ('guardei' in d) aoGuardar(); else if (d.sugestao) telaConferir(d.sugestao); else if (d.recusar) comBotao(b, function () { return pedir('admSugestao', {id: d.recusar, decisao: 'recusar', motivo: v('motivo')}).then(function () { return telaSugestoes('Sugestão recusada.'); }); }); else if (d.vistas) { guarda.por('quizAprovadas', vistas().concat(d.vistas).filter(String).slice(-50).join(), true); comBotao(b, TELAS[d.para]); } else if (d.tirarcredito) comBotao(b, function () { return pedir('tirarCredito', {id: d.tirarcredito}).then(function () { return telaSugerir('Pronto. O seu nome não aparece mais nessa pergunta.'); }); }); else if (d.resolvido) comBotao(b, function () { return pedir('admProblema', {id: d.resolvido}).then(function () { return telaProblemas('Marcado como resolvido.'); }); }); else if ('col' in d) lerColuna(b); else if (d.avalia) avaliar(b); else if (d.corrigir) comBotao(b, function () { return pedir('admPerguntas').then(function (r) { adm = r; telaEditar(d.corrigir); }); }); else if (d.acol) telaAdmColocacao(d.acol); else if (d.missao) telaAdmMissao(d.missao); else if (d.editar) telaEditar(d.editar, d.m); else if (d.pessoa) acaoPessoa(b); else if (d.link) mexerLink(b); else if (d.canal) mexerCanal(b); else if ('naoservo' in d) { largarLink(); if (eu) telaInicio(); else telaEntrada(); }
