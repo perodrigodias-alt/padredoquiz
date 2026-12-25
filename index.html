@@ -25,7 +25,7 @@ body[data-cor=vermelho]{--c:#8e1b1f;--c2:#b3262b;--c3:#5e1114;--h1:#b3262b;--h2:
 body[data-cor=branco]{--c:#8a671a;--c2:#b98f2e;--c3:#5f460f;--h1:#fffdf6;--h2:#f7eed6;--h3:#ead7a8;--t:#3a2a10;--t2:#5d4a25}
 body[data-visual=natal]{--c:#1f3f7a;--c2:#34609f;--c3:#0f2148;--h1:#1d3568;--h2:#101f45;--h3:#070f26;--t:#fff8e8;--t2:#f0dfb4}
 *{box-sizing:border-box}
-body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.5 var(--texto);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.5 var(--texto);-webkit-text-size-adjust:100%;touch-action:manipulation}
 .caixa{max-width:560px;margin:0 auto;padding:0 18px}
 header{background:radial-gradient(120% 140% at 80% 0%,var(--h1) 0%,var(--h2) 45%,var(--h3) 100%);color:var(--t);border-bottom:4px solid var(--ouro);padding:18px 0 22px}
 /* Noite de Natal: a foto fica embaixo, o céu em cima, e os textos só sobre o céu. Durante as perguntas o alto encolhe. */
@@ -52,8 +52,8 @@ body[data-luz=aurora] .dia i{background:#fff}body[data-luz=aurora][data-cor=verm
 body[data-luz=aurora].jogando header{background:linear-gradient(100deg,#302c74 0,#84467f 36%,#d4694f 70%,#f5a244 100%)}body[data-luz=aurora].jogando .faixa::before{display:none}
 body[data-visual=natal].jogando header::before{display:none}body[data-visual=natal].jogando .faixa{min-height:48px}body[data-visual=natal].jogando .faixa p,body[data-visual=natal].jogando .faixa time{display:none}
 .marca{display:flex;align-items:center;gap:12px}
-.marca img{width:min(100%,330px);height:auto;display:block}.marca img+h1{position:absolute;left:-9999px}
-.jogando .marca img{width:210px}body[data-logo=guirlanda] .marca img{width:190px}body[data-logo=guirlanda].jogando .marca img{width:130px}.jogando #avisoTeste{display:none}
+.marca img{width:min(100%,330px);height:auto;aspect-ratio:1000/256;display:block}.marca img+h1{position:absolute;left:-9999px}
+.jogando .marca img{width:210px}body[data-logo=guirlanda] .marca img{width:190px;aspect-ratio:600/611}body[data-logo=guirlanda].jogando .marca img{width:130px}.jogando #avisoTeste{display:none}
 .marca small{display:block;font:500 13px var(--texto);color:var(--t2)}
 h1{font:700 clamp(25px,7.6vw,34px)/1.05 var(--titulo);margin:0}
 .faixa{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px}
@@ -116,6 +116,8 @@ summary{cursor:pointer;padding:12px 0;font-weight:500;color:var(--c)}
 .op.errada{border-color:var(--erro);background:var(--erro2)}.op.errada span{background:var(--erro)}
 .pedirdica small{display:block;font-weight:400;margin-top:2px}.dica{margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff6dc;border:1.5px solid #e0bf62}
 .pedirdica[data-nivel]:disabled{opacity:.5}.op:disabled{opacity:1}.op.fora{opacity:.55}
+/* o aviso fica na borda da opção tocada, para não empurrar as outras */
+.op{position:relative;scroll-margin:22px}.op em{position:absolute;z-index:1;right:12px;bottom:-13px;pointer-events:none;padding:3px 12px;border-radius:99px;background:var(--erro);color:#fff;font:600 14px/1.3 var(--texto)}.elo[data-op],#parar{margin-top:14px}
 /* tocou e está esperando a planilha: a letra da escolhida vira o rosto do Padre do Quiz, com o círculo girando em volta (pedido dele, 23/12/2026) */
 .op.vendo{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);box-shadow:0 0 0 2px var(--c)}
 .op.vendo span{color:transparent;position:relative;width:44px;height:44px;margin:-5px;border-radius:50%;background:var(--rosto,none) center/38px no-repeat}.op.vendo span::after,.roda{content:"";width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .8s linear infinite}
@@ -565,14 +567,40 @@ function pedir(acao, dados) {
     var e = new Error(r.erro); e.sair = r.sair; e.quieto = volta || !minha; e.semVaga = r.semVaga; if (r.espera) telaInicio(); throw e;
   });
 }
-function recado(txt, bom) { var r = $('#recado'); if (r) { r.className = 'recado ' + (bom ? 'bom' : 'ruim'); r.textContent = txt; r.hidden = !txt; r.scrollIntoView({block: 'nearest'}); } }
+function recado(txt, bom) { var r = $('#recado'); if (r) { r.className = 'recado ' + (bom ? 'bom' : 'ruim'); r.textContent = txt; r.hidden = !txt; mexeu(); r.scrollIntoView({block: 'nearest'}); } }
 // Desliga o botão enquanto espera, para um toque duplo não mandar duas vezes.
 (function () { var l = document.querySelector('link[rel=icon]'); if (l) { new Image().src = l.href; document.documentElement.style.setProperty('--rosto', 'url("' + l.href + '")'); } })(); // o rosto que aparece enquanto confere a resposta
 function comBotao(b, f, texto) {
   var t = b && b.innerHTML; if (b) { if (b.disabled) return; b.disabled = true; if (/b1|b2/.test(b.className)) b.innerHTML = '<i class="roda"></i>' + (texto || 'Um instante…'); }
   return Promise.resolve().then(f).catch(function (e) { recado(e.message); }).then(function (x) { if (b && b.isConnected) { b.disabled = false; b.innerHTML = t; } return x; });
 }
-function mostrar(html, inicio) { tela.innerHTML = html; icones(inicio); document.documentElement.classList.remove('dentro'); $('#sobre').hidden = !!(guarda.ler('quizToken') || chegada) || !$('form[data-f=entrar],.carregando,.falhou'); document.body.classList.toggle('jogando', !!$('.op,.festa')); window.scrollTo(0, 0); }
+// O TOQUE VALE ONDE O DEDO MIROU (pedido dele, 25/12/2026, 14h10: "clico num lugar e ele acerta noutro"). A tela pode se mexer sozinha entre a pessoa mirar e tocar:
+// troca de pergunta, rolagem até a explicação, logo ou letras que chegam tarde. O toque só vale se ela já estava parada e, nas respostas, se o centro do dedo caiu na própria opção.
+var PARADA = window.SEM_PARADA ? 0 : 350, mexeuEm = 0, dedo = null, vigia = window.ResizeObserver && new ResizeObserver(mexeu);
+function mexeu() { mexeuEm = performance.now(); }
+function vigiar() { // o que está em cima das respostas: se mudar de altura, elas saem do lugar
+  var o = $('.op'); if (!vigia) return; vigia.disconnect(); vigia.observe($('header'));
+  if (o) [].some.call(o.parentNode.children, function (e) { if (e === o) return true; vigia.observe(e); });
+}
+function deslizar(e) { // leva a tela até e, e os toques só voltam a valer depois que ela para
+  var y = -1, iguais = 0; e.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  (function segue() { mexeu(); iguais = scrollY === y ? iguais + 1 : 0; y = scrollY; if (iguais < 5) requestAnimationFrame(segue); })();
+}
+function tocavel(e) { return e && e.closest && e.closest('button,a'); }
+document.addEventListener('pointerdown', function (ev) {
+  if (!ev.isPrimary) return; // a mão que segura um celular grande também encosta na tela
+  var b = tocavel(ev.target), r = b && b.matches('[data-op],[data-nivel]') && b.getBoundingClientRect(), agora = performance.now();
+  dedo = {em: agora, alvo: b, vale: agora - mexeuEm >= PARADA && (!r || ev.clientY > r.top - 5 && ev.clientY < r.bottom + 5)};
+}, true);
+document.addEventListener('click', function (ev) {
+  if (!dedo || !ev.detail || performance.now() - dedo.em > 3000) return; // veio do teclado ou de um leitor de tela
+  if (dedo.vale && dedo.alvo === tocavel(ev.target)) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+}, true);
+new MutationObserver(mexeu).observe($('#porcima'), {childList: true}); // uma janela abriu ou fechou
+// As letras chegam pela internet e mudam as linhas do texto: a primeira tela espera por elas, no máximo 2,5 segundos.
+var letras = !document.fonts || !document.fonts.load ? Promise.resolve() : Promise.race([Promise.all(['500 17px Jost', '700 28px "Cormorant Garamond"'].map(function (f) { return document.fonts.load(f); })), new Promise(function (r) { setTimeout(r, 2500); })]).catch(function () {});
+function mostrar(html, inicio) { mexeu(); tela.innerHTML = html; icones(inicio); document.documentElement.classList.remove('dentro'); $('#sobre').hidden = !!(guarda.ler('quizToken') || chegada) || !$('form[data-f=entrar],.carregando,.falhou'); document.body.classList.toggle('jogando', !!$('.op,.festa')); window.scrollTo(0, 0); vigiar(); }
 // A CASINHA E O INSTAGRAM (pedidos dele, 25/12/2026, 11h58). inicio: a tela inicial, ou um passo que não se pula, como guardar o código: ali a casinha não aparece.
 var voando = 0, querCasa = false, sigaVez = 0;
 function icones(inicio) {
@@ -838,7 +866,7 @@ function avisoLugar(l) { // o lugar no geral e na semana, com o que falta para s
 }
 function telaInicio() {
   espera();
-  return pedir('inicio').then(function (r) {
+  return pedir('inicio').then(function (r) { return letras.then(function () { return r; }); }).then(function (r) {
     eu = r; $('#nome').textContent = document.title = r.nomeQuiz; rodape(); if (r.hoje && diaVestido && r.hoje !== diaVestido && !window.QUIZ_DIA) vestirDia(r.hoje); // virou o dia com a página aberta
     if (linkServos && r.perfil === 'participante' && r.servo !== 'sim') return telaVirarServo();
     if (linkServos) { largarLink(); if (r.servo === 'sim') return telaServoPronto('Você já é dos servos!', SERVO_SIM); }
@@ -924,7 +952,7 @@ function pedirDica(b) {
   return comBotao(b, function () { return pedir('dica', {tentativa: aberta.t.tentativa, pergunta: q.id, passe: q.passe}).then(function (r) {
     fim(); delete q.valeDica; q.dica = r.dica; q.vale = r.vale;
     $('#dica').innerHTML = faixaDica(q); $('#valendo').textContent = valendo(q); if ($('#vale2')) $('#vale2').textContent = vale2(q);
-    $('#dica').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    deslizar($('#dica'));
   }, function (e) { fim(); throw e; }); }, 'Buscando a dica…');
 }
 function vale2(q) { return q.vale ? 'Acertando agora, vale ' + pl(q.vale, 'ponto', 'pontos') + '.' : ''; }
@@ -940,25 +968,26 @@ function responder(op) {
   var q = aberta.t.perguntas[aberta.i], bs = tela.querySelectorAll('[data-op]:not(.b1)'), bd = $('[data-dica]');
   if (aberta.vendo) return; aberta.vendo = true; if (bd) bd.disabled = true;
   recado(''); bs.forEach(function (b) { b.disabled = true; if (Number(b.dataset.op) === op) b.classList.add('vendo'); });
-  $('#volta').innerHTML = '<div class="volta" role="status">' + (op < 0 ? '<i class="roda"></i>' : '') + '<span id="vendo">Conferindo a sua resposta…</span></div>'; $('#volta').scrollIntoView({block: 'nearest', behavior: 'smooth'});
-  var demora = setTimeout(function () { if ($('#vendo')) $('#vendo').textContent = 'Ainda conferindo. Está demorando um pouco, mas a sua resposta foi enviada.'; }, 8000);
+  $('#volta').innerHTML = '<div class="volta" role="status">' + (op < 0 ? '<i class="roda"></i>' : '') + '<span id="vendo">Conferindo a sua resposta…</span></div>'; if (op < 0) deslizar($('#volta')); // no toque, as respostas não saem do lugar: a roda aparece na própria opção
+  var demora = setTimeout(function () { if ($('#vendo')) $('#vendo').textContent = 'Ainda conferindo. Está demorando um pouco, mas a sua resposta foi enviada.'; if ($('#vendo')) deslizar($('#volta')); }, 8000);
   var pronto = function () { clearTimeout(demora); aberta.vendo = false; bs.forEach(function (b) { b.classList.remove('vendo'); }); };
   return pedir(aberta.dia ? 'responderDia' : 'responder', {tentativa: aberta.t.tentativa, pergunta: q.id, opcao: op, vez: q.segunda ? 2 : 1, passe: q.passe}).then(function (r) {
     pronto();
     if (r.segunda) { // errou a primeira: a página só fica sabendo que errou
       ['segunda', 'eliminada', 'vale', 'valeDica', 'dica'].forEach(function (k) { if (k in r) q[k] = r[k]; });
-      bs.forEach(function (b) { var i = Number(b.dataset.op); if (i < 0) { b.textContent = 'Deixar passar'; b.disabled = false; } else if (i === q.eliminada) b.classList.add('errada'); else b.disabled = false; });
+      bs.forEach(function (b) { var i = Number(b.dataset.op); if (i < 0) { b.textContent = 'Deixar passar'; b.disabled = false; } else if (i === q.eliminada) { b.classList.add('errada'); b.insertAdjacentHTML('beforeend', '<em aria-hidden="true">Não foi essa. Tente outra!</em>'); } else b.disabled = false; });
       $('#dica').innerHTML = faixaDica(q); $('#valendo').textContent = valendo(q);
       $('#volta').innerHTML = '<div class="volta" role="status" tabindex="-1"><strong>' + (op < 0 ? 'Quer arriscar?' : 'Não foi essa') + '</strong><p>' + (op < 0 ? 'Escolha uma resposta' : 'Tente mais uma vez') + '. <span id="vale2">' + vale2(q) + '</span></p>' + extrasDia(r.bonusDia) + '</div>';
-      $('#volta .volta').focus({preventScroll: true}); $('#volta').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+      $('#volta .volta').focus({preventScroll: true}); deslizar(op < 0 ? $('#volta') : $('.op em').parentNode);
       return;
     }
     bs.forEach(function (b) { var i = Number(b.dataset.op); if (i < 0) b.remove(); else if (!b.classList.contains('errada')) b.classList.add(i === r.posicaoCerta ? 'certa' : i === op ? 'errada' : 'fora'); });
+    if ($('.op em')) $('.op em').remove();
     aberta.r = r; adiantaImagem([r.outra].concat((r.escolher || []).map(function (n) { return n.q; }))); if (!aberta.dia) jogou = true; if (r.escolher) aberta.t.escolher = r.escolher; if (bd) $('#dica').innerHTML = ''; $('#valendo').textContent = ''; if ($('#parar')) $('#parar').remove();
     var u = r.uma, foi = u && u.pontos[u.pontos.length - 1]; if (u) { aberta.t.uma = u; if ($('#bolas')) $('#bolas').innerHTML = asBolas(u); }
     $('#volta').innerHTML = '<div class="volta" role="status"><strong>' + (r.certa ? umaChance(q) ? 'Acertou!' : 'Certo!' : 'Não foi desta vez') + '</strong>' + (r.pontos ? ' <span class="selo">+' + pl(r.pontos, 'ponto', 'pontos') + '</span>' : '') + (u ? '<div aria-hidden="true">' + asBolas(u, u.pontos.length - 1) + '</div>' + (r.certa ? '' : '<p>' + (foi < 0 ? 'Você perdeu ' + pl(-foi, 'ponto', 'pontos') + '. ' : '') + 'Amanhã você recomeça por esta pergunta.</p>') : '') + (r.aviso ? '<p class="leve">' + esc(r.aviso) + '</p>' : '') + (!r.outra ? '' : '<p>Você ainda pode abrir o Quiz de hoje: falta uma pergunta, ' + {facil: 'fácil', medio: 'média', dificil: 'difícil', dificilimo: 'dificílima'}[r.outra.nivel] + '.</p>') + ('perdeu' in r ? '<p>' + (r.perdeu ? 'Você perdeu ' + pl(r.perdeu, 'ponto', 'pontos') + ', mas o Quiz de hoje está aberto. Amanhã tem outra!' : 'O Quiz de hoje está aberto assim mesmo. Amanhã tem outra!') + '</p>' : '') + extrasDia(r.bonusDia) +
       (r.explicacao ? '<p>' + esc(r.explicacao) + '</p><p class="fonte">Onde está: ' + esc(r.fonte) + '</p>' : '') + enviadaPor(r.credito, r.selo) + quadroNivel(r) + '<button class="b1" data-proxima>' + (aberta.dia ? r.outra ? 'Ir para a segunda pergunta' : 'Abrir o Quiz' : r.limite ? 'Ver o resultado de hoje' : r.resumo ? 'Ver o resultado' : r.escolher && comPergunta(r.escolher).length > 1 ? 'Escolher a próxima' : 'Próxima pergunta') + '</button></div>';
-    $('#volta .b1').focus({preventScroll: true}); $('#volta').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    $('#volta .b1').focus({preventScroll: true}); deslizar($('#volta'));
   }).catch(function (e) { // só dá para repetir a mesma resposta: se ela já tiver chegado, o servidor devolve o que gravou e não conta de novo
     pronto(); if (e.sair) return; recado(e.message);
     $('#volta').innerHTML = '<button class="b1" data-op="' + op + '">Enviar de novo a mesma resposta</button>' + VOLTAR;
