@@ -102,6 +102,9 @@ summary{cursor:pointer;padding:12px 0;font-weight:500;color:var(--c)}
 .item{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--linha);padding:14px 0;font:400 16px/1.35 var(--texto)}
 .item b{font-weight:600;display:block}.item small{color:var(--suave);font-size:14px;display:block}
 .item.eu{color:var(--c);font-weight:600}
+/* O QUE ESTÁ ABERTO TEM BOTÃO (pedido dele, 25/12/2026, 12h21): a linha inteira é o toque, e o botão diz o que fazer. O que ainda vai abrir fica apagado. */
+.abre{display:block;padding:16px 0}.abre>span{display:block}.abre b{font-size:18px}.abre .faz{display:flex;align-items:center;justify-content:center;margin-top:10px;font:600 17px/1.2 var(--texto)}
+.ainda b,.ainda .selo{color:var(--suave);font-weight:500}
 .selo{flex:none;font:600 14px var(--texto);color:var(--c)}
 .vez{display:flex;flex-direction:column}.vez small{order:2}.conta{display:block;margin-top:4px;font:700 25px/1.2 var(--titulo);font-variant-numeric:tabular-nums lining-nums;color:var(--c)}
 .barra{height:8px;border-radius:4px;background:var(--linha);overflow:hidden;margin:4px 0 18px}.barra i{display:block;height:100%;background:var(--c);transition:width .3s}
@@ -568,7 +571,7 @@ function icones(inicio) {
   document.body.classList.toggle('cominsta', !s.hidden); document.body.classList.toggle('entrando', entrada);
   if (!s.hidden && !entrada && !sigaVez && eu && eu.perfil !== 'paroco') { s.classList.remove('so'); sigaVez = setTimeout(function () { s.classList.add('so'); }, 6000); } // o "Siga o Padre" ao lado aparece uma vez só, por 6 segundos
 }
-if (window.IntersectionObserver) new IntersectionObserver(function (l) { document.body.classList.toggle('lendo', l[0].isIntersecting); }, {rootMargin: '0px 0px -90px 0px'}).observe($('#sobre'));
+if (window.IntersectionObserver) new IntersectionObserver(function (l) { document.body.classList.toggle('lendo', l[l.length - 1].isIntersecting); }, {rootMargin: '0px 0px -90px 0px'}).observe($('#sobre'));
 function temEscrito() { return [].some.call(tela.querySelectorAll('form'), function (f) { return /^(cadastrar|sugerir|contarProblema|adm\w+)$/.test(f.dataset.f) && [].some.call(f.elements, function (e) { return /^(text|textarea|email)$/.test(e.type) && e.value !== e.defaultValue; }); }); }
 function irParaCasa(certeza) {
   if (!certeza && temEscrito()) {
@@ -732,7 +735,7 @@ function cartaoDomingo(l) {
   return Object.keys(ed).map(function (k) {
     return '<section class="carta">' + '<small class="olho">' + CATEGORIAS[categoria_(ed[k])] + '</small>' + '<h2>' + esc(k) + '</h2><p class="leve">' + prazo_(ed[k]) + '. Os pontos valem para a colocação deste Quiz e somam também na geral.</p>' + ed[k].map(function (m) {
       return !m.aberto ? '<div class="item"><span class="cresce"><b>Quiz: ' + esc(m.titulo) + '</b><small>' + pl(m.total, 'pergunta', 'perguntas') + '</small>' + vaiAbrir(m) + '</span></div>' :
-        m.feito ? '<div class="item"><span class="cresce"><b>' + esc(m.titulo) + '</b><small>Você já respondeu' + (m.pontos ? ' e ganhou ' + pl(m.pontos, 'ponto', 'pontos') : '') + '</small></span><span class="selo">' + m.acertos + ' de ' + m.total + '</span></div>' : '<button class="b1" data-jogar="' + esc(m.id) + '">' + (m.comecou ? 'Continuar: ' : 'Quiz: ') + esc(m.titulo) + '</button>';
+        m.feito ? '<div class="item"><span class="cresce"><b>' + esc(m.titulo) + '</b><small>Você já respondeu' + (m.pontos ? ' e ganhou ' + pl(m.pontos, 'ponto', 'pontos') : '') + '</small></span><span class="selo">' + m.acertos + ' de ' + m.total + '</span></div>' : '<button class="item abre" data-jogar="' + esc(m.id) + '"><span><b>' + esc(m.titulo) + '</b><small>' + pl(m.total, 'pergunta', 'perguntas') + (m.comecou ? '. Você já começou.' : '') + '</small></span>' + faz(m.comecou ? 'Continuar o Quiz' : 'Fazer o Quiz') + '</button>';
     }).join('') + (ed[k].some(function (m) { return m.aberto; }) ? '<button class="elo" data-aba="' + categoria_(ed[k]) + '" data-edicao="' + esc(k) + '">Ver a colocação</button>' : '') + '</section>'; }).join('');
 }
 // CONTAGEM REGRESSIVA (pedido dele, 23/12/2026), para toda missão com hora marcada. Conta a partir do que o servidor disse que falta, e não da hora do celular,
@@ -852,8 +855,15 @@ function guia(i) {
 }
 function limiteDe(m) { return 'limite' in m ? m.limite : eu.limiteMissao; }
 function fezHoje(m) { return m.novas > 0 && (!!limiteDe(m) && m.hoje >= limiteDe(m) || !!(m.uma && m.uma.parou)); } // já respondeu às novas de hoje, ou errou na de uma chance só
-function itemMissao(m) { return '<button class="item" data-jogar="' + esc(m.id) + '"><span><b>' + esc(m.titulo) + '</b><small>' + (m.descricao ? esc(m.descricao) + '<br>' : '') + m.certas + ' de ' + m.total + ' certas' + (m.fim ? ', até ' + br(m.fim) : '') + (m.novas && m.uma && (m.uma.parou || m.uma.volta) ? '<br>' + (m.uma.parou ? 'Amanhã você recomeça pela pergunta que errou' : 'Hoje você começa pela pergunta que errou') : m.novas && m.hoje && limiteDe(m) ? '<br>' + (fezHoje(m) ? 'Você já fez ' + (limiteDe(m) === 1 ? 'a' : 'as ' + limiteDe(m)) + ' de hoje' : m.hoje + ' de ' + limiteDe(m) + ' feitas hoje') : '') + '</small></span><span class="selo">' + (fezHoje(m) ? 'Amanhã' : m.certas === m.total ? 'Completa' : !m.novas ? 'Feita' : m.novas < m.total ? pl(m.novas, 'nova', 'novas') : 'até ' + m.pontos + ' pts') + '</span></button>'; }
-function breve(trilha, menos) { return (eu.emBreve || []).filter(function (m) { return m.trilha === trilha && m !== menos; }).map(function (m) { return '<div class="item"><span class="cresce"><b>' + esc(m.titulo) + '</b><small>' + esc(m.descricao) + '</small>' + (m.abreEm ? vaiAbrir(m) : '') + '</span>' + (m.abreEm ? '' : '<span class="selo">Em breve</span>') + '</div>'; }).join(''); }
+function faz(t, fraco) { return '<span class="' + (fraco ? 'b2' : 'b1') + ' faz">' + t + '</span>'; }
+function itemMissao(m) {
+  var hoje = fezHoje(m), l = [m.certas + ' de ' + m.total + ' certas' + (m.certas === m.total ? ': completa!' : m.novas && m.novas < m.total ? ', ' + pl(m.novas, 'nova', 'novas') : m.novas ? '. Vale até ' + pl(m.pontos, 'ponto', 'pontos') : '')];
+  if (m.descricao) l.unshift(esc(m.descricao)); if (m.fim) l.push('Aberta até ' + br(m.fim));
+  if (m.novas && m.uma && (m.uma.parou || m.uma.volta)) l.push(m.uma.parou ? 'Amanhã você recomeça pela pergunta que errou' : 'Hoje você começa pela pergunta que errou');
+  else if (m.novas && m.hoje && limiteDe(m)) l.push(hoje ? 'Você já fez ' + (limiteDe(m) === 1 ? 'a' : 'as ' + limiteDe(m)) + ' de hoje' : m.hoje + ' de ' + limiteDe(m) + ' feitas hoje');
+  return '<button class="item' + (hoje ? '' : ' abre') + '" data-jogar="' + esc(m.id) + '"><span><b>' + esc(m.titulo) + '</b><small>' + l.join('<br>') + '</small></span>' + (hoje ? '<span class="selo">Amanhã</span>' : m.novas ? faz(m.trilha === 'Jornadas' ? 'Entrar na Jornada' : 'Fazer o Quiz') : m.uma ? '<span class="selo">Feita</span>' : faz('Treinar', true)) + '</button>';
+}
+function breve(trilha, menos) { return (eu.emBreve || []).filter(function (m) { return m.trilha === trilha && m !== menos; }).map(function (m) { return '<div class="item' + (m.abreEm ? '' : ' ainda') + '"><span class="cresce"><b>' + esc(m.titulo) + '</b><small>' + esc(m.descricao) + '</small>' + (m.abreEm ? vaiAbrir(m) : '') + '</span>' + (m.abreEm ? '' : '<span class="selo">Em breve</span>') + '</div>'; }).join(''); }
 function cartaoJornadas(r) { var l = r.missoes.filter(function (m) { return m.trilha === 'Jornadas'; }).map(itemMissao).join('') + breve('Jornadas', chamada()); return l ? '<section class="carta"><h2>Jornadas</h2><p class="leve">Crescem aos poucos. Volte para responder às novas.</p>' + l + (temJornada(r) ? '<button class="elo" data-aba="missao">Ver a colocação de cada Jornada</button>' : '') + '</section>' : ''; }
 function telaMissoes() {
   var t = {}; (eu.emBreve || []).forEach(function (m) { t[m.trilha] = []; }); eu.missoes.forEach(function (m) { (t[m.trilha] = t[m.trilha] || []).push(m); });
