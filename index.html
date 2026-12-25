@@ -57,6 +57,7 @@ h1{font:700 clamp(25px,7.6vw,34px)/1.05 var(--titulo);margin:0}
 .faixa p{margin:8px 0 0;font:600 21px/1.15 var(--titulo);color:var(--t)}.faixa time{display:block;margin-top:4px;font:400 14px var(--texto);color:var(--t2)}
 #desenho{flex:none;width:104px;height:104px;color:var(--t);opacity:.92}#desenho svg{width:100%;height:100%;display:block}
 .arroba{position:relative}.arroba span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--suave);font-weight:600}.arroba input{padding-left:36px!important}
+.olho{position:relative}.olho input{padding-right:56px!important}.olho button{position:absolute;right:2px;top:0;bottom:0;width:50px;border:0;background:none;color:var(--c);display:flex;align-items:center;justify-content:center;border-radius:12px}.olho svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.olho [aria-pressed=false] .risco{display:none}input::-ms-reveal{display:none}
 .abas{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}.abas button{flex:none;min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--c);background:#fff;color:var(--c);font-size:15px}.abas button[aria-pressed=true]{background:var(--c);color:#fff}
 .lugar{flex:none;width:44px;font:700 24px/1 var(--titulo);font-variant-numeric:lining-nums;color:var(--c)}.item .cresce{flex:1;min-width:0;overflow-wrap:anywhere}
 .dia{display:inline-flex;align-items:center;gap:8px;font:500 13px var(--texto);border:1px solid currentColor;border-radius:99px;padding:4px 12px;opacity:.92}
@@ -531,6 +532,16 @@ function espera(t) { mostrar('<div class="carregando">' + ($('#logo') ? '<img sr
 var RECADO = '<div id="recado" class="recado" role="alert" hidden></div>', VOLTAR = '<button class="elo" data-v="inicio">Voltar</button>';
 function campo(id, nome, extra, valor) { return '<label for="' + id + '">' + nome + '</label><input id="' + id + '" value="' + esc(valor) + '" ' + (extra || '') + '>'; }
 function campoU(id, nome, valor) { return '<label for="' + id + '">' + nome + '</label><div class="arroba"><span>@</span><input id="' + id + '" value="' + esc(String(valor || '').replace(/^@/, '')) + '" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="25" required></div>'; }
+// Ver a senha (pedido dele, 25/12/2026): o olho mostra o que a pessoa digitou; outro toque esconde. Ao enviar, a senha volta a ficar escondida.
+function campoOlho(id, nome, extra) {
+  return '<label for="' + id + '">' + nome + '</label><div class="olho"><input id="' + id + '" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" ' + extra + '>' +
+    '<button type="button" data-olho aria-label="Mostrar a senha" aria-pressed="false" title="Mostrar a senha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 20 20 4"/></svg></button></div>';
+}
+function verSenha(b, sim) {
+  var e = b.parentNode.querySelector('input'), p = e.selectionStart, t = sim ? 'Esconder a senha' : 'Mostrar a senha';
+  e.type = sim ? 'text' : 'password'; b.setAttribute('aria-pressed', String(sim)); b.setAttribute('aria-label', t); b.title = t;
+  if (document.activeElement === e) try { e.setSelectionRange(p, p); } catch (x) {}
+}
 function caixa(id, txt, marcada) { return '<label class="marcar"><input type="checkbox" id="' + id + '"' + (marcada ? ' checked' : '') + '> <span>' + txt + '</span></label>'; }
 function v(id) { var e = $('#' + id); return e ? e.type === 'checkbox' ? e.checked : e.value : undefined; }
 function icone(k) {
@@ -563,7 +574,7 @@ function abrirPublico() {
 function semAbrir(e) { mostrar('<div class="carta">' + RECADO + '<button class="b1" onclick="location.reload()">Tentar de novo</button></div>'); recado(e.message); }
 function telaEntrada(aviso) {
   if (!publico.nomeQuiz) { espera(); return abrirPublico().then(function () { telaEntrada(aviso); }).catch(semAbrir); }
-  mostrar('<form class="carta" data-f="entrar"><h2>' + (linkServos ? SERVOS_T : 'Entrar') + '</h2>' + (linkServos ? '<p class="leve">Entre com o seu cadastro. Depois é só confirmar.</p>' : '') + campoU('apelido', 'Nome de usuário') + campo('senha', 'Senha', 'type="password" autocomplete="current-password" required') +
+  mostrar('<form class="carta" data-f="entrar"><h2>' + (linkServos ? SERVOS_T : 'Entrar') + '</h2>' + (linkServos ? '<p class="leve">Entre com o seu cadastro. Depois é só confirmar.</p>' : '') + campoU('apelido', 'Nome de usuário') + campoOlho('senha', 'Senha', 'autocomplete="current-password" required') +
     '<label class="marcar"><input type="checkbox" id="fica"> Continuar conectado neste celular</label>' + RECADO + '<button class="b1">Entrar</button>' + (semVagas() ? '' : '<button type="button" class="b2" data-v="cadastro">Primeira vez aqui</button>') +
     '<div style="margin-top:8px"><button type="button" class="elo" data-v="esqueci">Esqueci minha senha</button>' + (publico.temParoco === false ? '<button type="button" class="elo" data-v="primeiro">Primeiro acesso do pároco</button>' : '') + (linkServos ? NAO_SERVO : '') + '</div></form>');
   if (aviso) recado(aviso);
@@ -1404,8 +1415,10 @@ function telaAjustes(aviso) {
 // ---------- toques e formulários ----------
 var TELAS = {inicio: telaInicio, servos: telaServos, dia: telaDia, entrada: telaEntrada, cadastro: telaCadastro, esqueci: telaEsqueci, pedirdirect: telaDirect, amigos: function () { return telaAmigos(); }, convidar: telaConvidar, sugerir: function () { return telaSugerir(); }, admSugestoes: function () { return telaSugestoes(); }, admProblemas: function () { return telaProblemas(); }, problema: telaProblema, privacidade: privacidade, comcodigo: telaCodigo, primeiro: telaPrimeiro, missoes: telaMissoes, colocacao: function () { return telaColocacao(); }, distintivos: telaDistintivos, meu: function () { return telaMeu(); }, guia: function () { guia(0); },
   admPainel: telaPainel, admAvaliar: function () { return telaAvaliar(); }, admPerguntas: telaAdmPerguntas, admTrazer: telaTrazer, admPessoas: telaPessoas, admColocacao: function () { return telaAdmColocacao(); }, admAjustes: telaAjustes, admArtes: telaArtes};
+document.addEventListener('mousedown', function (ev) { if (ev.target.closest('[data-olho]')) ev.preventDefault(); }); // o teclado do celular continua aberto
 document.addEventListener('click', function (ev) {
   var b = ev.target.closest('button'); if (!b) return; var d = b.dataset;
+  if ('olho' in d) return verSenha(b, b.getAttribute('aria-pressed') !== 'true');
   if (d.selo) return verSelo(d.selo); if (d.v && b.closest('#guia')) fecharPorCima();
   if (d.pegou) { guarda.por('quizPegou', d.pegou, true); telaSugerir(); } else if (d.v) TELAS[d.v](); else if (d.med) verDistintivos(Number(d.med)); else if (d.ondedo) verOndeDo(b); else if ('fechar' in d) fecharPorCima(); else if ('extrato' in d) telaExtrato(colAgora); else if ('colvolta' in d) telaColocacao.apply(null, colAgora.volta);
   else if (d.extratode) telaExtrato({adm: true, volta: d.per, onde: d.per === 'servos' ? 'Na competição dos servos.' : PERIODO[d.per] + '.', p: {pessoa: d.extratode, periodo: d.per === 'geral' ? 'geral' : 'mes', escopo: d.per === 'servos' ? 'servos' : ''}}); else if (d.guia) guia(Number(d.guia)); else if (d.jogar) jogar(d.jogar); else if ('op' in d) responder(Number(d.op)); else if ('proxima' in d) proxima(b); else if ('comecar' in d) telaPergunta(); else if (d.nivel) sortear(d.nivel, b); else if ('dica' in d) pedirDica(b); else if ('recomecar' in d) comBotao(b, function () { return pedir('recomecar').then(function () { guarda.por('quizGuia', ''); guarda.por('quizAprovadas', ''); return telaInicio(); }); }, 'Recomeçando…');
@@ -1421,7 +1434,7 @@ document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && 
 ['mouseover', 'focusin'].forEach(function (k) { document.addEventListener(k, function (ev) { var b = ev.target.closest && ev.target.closest('.col'); if (b) lerColuna(b); }); }); // no computador, basta passar por cima
 document.addEventListener('change', function (ev) { if (ev.target.name === 'credito' && $('#insta')) $('#insta').hidden = ev.target.value !== 'ambos'; if (ev.target.id === 'qualEdicao') return telaColocacao(colAgora.volta[0], '', '', ev.target.value); if (ev.target.id === 'qualMissao') return telaColocacao('missao', '', ev.target.value); if (ev.target.id === 'semParoquia' && ev.target.checked) $('#paroquia').value = ''; if (ev.target.id === 'semPastoral' && ev.target.checked) $('#pastoral').value = ''; if (ev.target.id === 'paroquia' && ev.target.value) $('#semParoquia').checked = false; if (ev.target.id === 'pastoral' && ev.target.value) $('#semPastoral').checked = false; if (ev.target.id === 'comApelido') { arte.comApelido = ev.target.checked; refazerArte(); } if (ev.target.id === 'idade') $('#resp').hidden = ev.target.value !== 's'; if (ev.target.dataset.grupo) pedir('admGrupo', {id: ev.target.dataset.grupo, grupo: ev.target.value}).then(function () { recado('Grupo mudado.', true); }).catch(function (e) { recado(e.message); }); });
 document.addEventListener('submit', function (ev) {
-  ev.preventDefault(); var f = ev.target, a = f.dataset.f, b = f.querySelector('.b1,.b2');
+  ev.preventDefault(); var f = ev.target, a = f.dataset.f, b = f.querySelector('.b1,.b2'); f.querySelectorAll('[data-olho]').forEach(function (x) { verSenha(x, false); });
   if ($('#senha2') && f.contains($('#senha2')) && v('senha') !== v('senha2')) return recado('As duas senhas estão diferentes.');
   comBotao(b, function () {
     if (a === 'entrar') return pedir(a, {apelido: v('apelido'), senha: v('senha'), aparelhos: selos(), token: ''}).then(function (r) { return entrou(r, v('fica')); });
