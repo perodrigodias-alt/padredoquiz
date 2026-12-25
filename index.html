@@ -50,7 +50,7 @@ body[data-luz=aurora].jogando header{background:linear-gradient(100deg,#302c74 0
 body[data-visual=natal].jogando header::before{display:none}body[data-visual=natal].jogando .faixa{min-height:48px}body[data-visual=natal].jogando .faixa p,body[data-visual=natal].jogando .faixa time{display:none}
 .marca{display:flex;align-items:center;gap:12px}
 .marca img{width:min(100%,330px);height:auto;display:block}.marca img+h1{position:absolute;left:-9999px}
-.jogando .marca img{width:210px}.jogando #avisoTeste{display:none}
+.jogando .marca img{width:210px}body[data-logo=guirlanda] .marca img{width:190px}body[data-logo=guirlanda].jogando .marca img{width:130px}.jogando #avisoTeste{display:none}
 .marca small{display:block;font:500 13px var(--texto);color:var(--t2)}
 h1{font:700 clamp(25px,7.6vw,34px)/1.05 var(--titulo);margin:0}
 .faixa{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px}
@@ -196,7 +196,7 @@ footer{text-align:center;font-size:14px;color:var(--suave);padding:0 0 30px}
 </head>
 <body>
 <div id="modo" hidden><div class="caixa"><b>Modo usuário</b><button data-modo="paroco">Voltar ao Modo pároco</button></div></div>
-<header><div class="caixa"><div class="marca"><img id="logo" src="logo.png" alt="Logo do Padre do Quiz"><h1 id="nome">Padre do Quiz</h1></div><div class="faixa"><div><div class="dia"><i></i><span id="dia"></span></div><p id="frase"></p><time id="data"></time></div><div id="desenho"></div></div></div></header>
+<header><div class="caixa"><div class="marca"><img id="logo" src="logo.png" data-natal="logo-natal.png" alt="Logo do Padre do Quiz"><h1 id="nome">Padre do Quiz</h1></div><div class="faixa"><div><div class="dia"><i></i><span id="dia"></span></div><p id="frase"></p><time id="data"></time></div><div id="desenho"></div></div></div></header>
 <div class="caixa" id="avisoTeste" style="padding-top:14px" hidden><div class="recado bom" style="margin:0"><b>Versão beta.</b> O Quiz ainda está em teste. Os seus pontos e conquistas ficam guardados para a versão final. <button class="elo" style="min-height:0;padding:0;margin:0;color:inherit" data-v="problema">Contar um problema</button></div></div>
 <main class="caixa" id="tela" aria-live="polite"></main>
 <footer class="caixa" id="pe"></footer>
@@ -427,7 +427,7 @@ function fazerArte(o) {
     g.fillStyle = f; g.fillRect(0, 0, W, H);
     g.strokeStyle = arteCor_('--ouro'); g.lineWidth = 6; g.strokeRect(28, 28, W - 56, H - 56);
     // alto: a logo, que já traz o nome do Quiz; sem ela, o nome escrito
-    var y = D[2], T = '"Cormorant Garamond",Garamond,Georgia,serif', S = 'Jost,"Helvetica Neue",Arial,sans-serif', b = o.logo, bh = 230, bw = b && b.naturalWidth ? bh * b.naturalWidth / b.naturalHeight : 0, tam = 76;
+    var y = D[2], T = '"Cormorant Garamond",Garamond,Georgia,serif', S = 'Jost,"Helvetica Neue",Arial,sans-serif', b = o.logo, bh = b && b.naturalWidth < b.naturalHeight * 2 ? 330 : 230, bw = b && b.naturalWidth ? bh * b.naturalWidth / b.naturalHeight : 0, tam = 76;
     g.font = '700 ' + tam + 'px ' + T; while (tam > 40 && g.measureText(o.nome).width > W - 180) { tam -= 2; g.font = '700 ' + tam + 'px ' + T; }
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = arteCor_('--t');
     if (bw) g.drawImage(b, (W - bw) / 2, y, bw, bh); else g.fillText(o.nome, W / 2, y + 80);
@@ -1456,6 +1456,8 @@ function vestirDia(iso) { // cor, desenho e frase do dia
   var l = corLiturgica(iso), t = temaLiturgico(l, iso);
   var natal = visualNatal(iso, corLiturgica); if (natal && iso.slice(5) < '12-25' && iso.slice(5) > '12-01') { l.nome = 'Noite de Natal'; t.frase = FRASES_.estrela; t.simbolo = 'estrela'; } // pedido dele: nada de Advento a partir de 23/12
   document.body.dataset.cor = l.cor; document.body.dataset.visual = natal ? 'natal' : ''; document.body.dataset.luz = auroraNatal(iso, corLiturgica) ? 'aurora' : ''; $('#dia').textContent = l.nome; $('#frase').textContent = t.frase; $('#desenho').innerHTML = desenhoLiturgico(t.simbolo, t.velas);
+  var lo = $('#logo'), gui = lo && lo.dataset.natal && iso >= '2026-12-25' && iso <= '2027-01-01'; // pedido dele, 25/12/2026: a logo com a guirlanda até 1/1; em 2/1 volta a de sempre, sozinha
+  if (lo) { lo.dataset.comum = lo.dataset.comum || lo.src; if (lo.src !== (gui ? lo.dataset.natal : lo.dataset.comum)) lo.src = gui ? lo.dataset.natal : lo.dataset.comum; document.body.dataset.logo = gui ? 'guirlanda' : ''; }
   $('#data').textContent = new Intl.DateTimeFormat('pt-BR', {timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long'}).format(new Date(iso + 'T12:00:00Z'));
 }
 function chegar(r) {
