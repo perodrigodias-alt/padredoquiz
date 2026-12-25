@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Padre do Quiz</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Venha aprender mais sobre a fé católica, uma pergunta por vez. É grátis.">
+<title>Padre do Quiz: quiz católico com o Padre Rodrigo Dias</title>
+<link rel="canonical" href="https://padredoquiz.com.br/">
+<meta name="description" content="Quiz católico e gratuito do Padre Rodrigo Dias. Aprenda mais sobre a fé, uma pergunta por vez: Bíblia, Liturgia, sacramentos e vida da Igreja, com explicação e fonte.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Padre do Quiz","alternateName":"padredoquiz.com.br","url":"https://padredoquiz.com.br/","inLanguage":"pt-BR","author":{"@type":"Person","name":"Padre Rodrigo Dias","sameAs":["https://www.instagram.com/padrerodrigodias/","https://www.tiktok.com/@padrerodrigodias","https://www.youtube.com/@padrerodrigodias"]}}</script>
+<script>try { if (localStorage.getItem('quizToken') || sessionStorage.getItem('quizToken')) document.documentElement.className = 'dentro'; } catch (e) {} // quem já entrou não vê a apresentação, nem por um instante</script>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Padre do Quiz"><meta property="og:title" content="Padre do Quiz"><meta property="og:url" content="https://padredoquiz.com.br/">
 <meta property="og:description" content="Venha aprender mais sobre a fé católica, uma pergunta por vez. É grátis.">
 <meta property="og:image" content="https://padredoquiz.com.br/compartilhar.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Logo do Padre do Quiz"><meta name="twitter:card" content="summary_large_image">
@@ -192,6 +194,7 @@ a.app{color:inherit;text-decoration:none;text-align:center}
 @keyframes sobe{from{transform:translateY(46px);opacity:0}}@keyframes surge{from{transform:scale(.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){.confete{display:none}}
 footer a,.carta p a{color:var(--c)}
+.dentro #sobre{display:none}#sobre{margin-top:-28px}#sobre h2{font-size:25px}#sobre h2:not(:first-child){margin-top:20px}#sobre ol{margin:8px 0 14px;padding-left:24px}#sobre li{margin:7px 0;padding-left:4px}#sobre li::marker{font-weight:600;color:var(--c)}
 footer{text-align:center;font-size:14px;color:var(--suave);padding:0 0 30px}
 </style>
 </head>
@@ -200,6 +203,22 @@ footer{text-align:center;font-size:14px;color:var(--suave);padding:0 0 30px}
 <header><div class="caixa"><div class="marca"><img id="logo" src="logo.png" data-natal="logo-natal.png" alt="Logo do Padre do Quiz"><h1 id="nome">Padre do Quiz</h1></div><div class="faixa"><div><div class="dia"><i></i><span id="dia"></span></div><p id="frase"></p><time id="data"></time></div><div id="desenho"></div></div></div></header>
 <div class="caixa" id="avisoTeste" style="padding-top:14px" hidden><div class="recado bom" style="margin:0"><b>Versão beta.</b> O Quiz ainda está em teste. Os seus pontos e conquistas ficam guardados para a versão final. <button class="elo" style="min-height:0;padding:0;margin:0;color:inherit" data-v="problema">Contar um problema</button></div></div>
 <main class="caixa" id="tela" aria-live="polite"></main>
+<!-- Apresentação: aparece embaixo da tela de entrar. Fica escrita aqui, e não no programa, para os buscadores lerem. -->
+<section class="caixa" id="sobre"><div class="carta">
+<h2>O que é o Padre do Quiz?</h2>
+<p>É um quiz católico e gratuito, criado pelo Padre Rodrigo Dias. Nele, você aprende mais sobre a fé, uma pergunta por vez.</p>
+<p>As perguntas falam da Bíblia, da Liturgia, dos sacramentos e da vida da Igreja. Cada uma traz a explicação e a fonte.</p>
+<h2>Como participar</h2>
+<ol>
+<li>Faça o seu cadastro, com um nome de usuário e uma senha.</li>
+<li>Responda ao Quiz Senha, a pergunta que abre o dia.</li>
+<li>Escolha uma Jornada, como a de Liturgia, com perguntas novas todos os dias.</li>
+<li>Aos domingos e nas grandes festas, participe do quiz do dia.</li>
+</ol>
+<p>Você ganha pontos e distintivos, acompanha a colocação e pode convidar os amigos.</p>
+<h2>Siga o Padre Rodrigo</h2>
+<p>@padrerodrigodias no <a href="https://www.instagram.com/padrerodrigodias/" target="_blank" rel="noopener">Instagram</a>, no <a href="https://www.tiktok.com/@padrerodrigodias" target="_blank" rel="noopener">TikTok</a> e no <a href="https://www.youtube.com/@padrerodrigodias" target="_blank" rel="noopener">YouTube</a>.</p>
+</div></section>
 <footer class="caixa" id="pe"></footer>
 <div id="porcima"></div>
 <div id="calma" role="status"></div>
@@ -527,7 +546,7 @@ function comBotao(b, f, texto) {
   var t = b && b.innerHTML; if (b) { if (b.disabled) return; b.disabled = true; if (/b1|b2/.test(b.className)) b.innerHTML = '<i class="roda"></i>' + (texto || 'Um instante…'); }
   return Promise.resolve().then(f).catch(function (e) { recado(e.message); }).then(function (x) { if (b && b.isConnected) { b.disabled = false; b.innerHTML = t; } return x; });
 }
-function mostrar(html) { tela.innerHTML = html; document.body.classList.toggle('jogando', !!$('.op,.festa')); window.scrollTo(0, 0); }
+function mostrar(html) { tela.innerHTML = html; document.documentElement.classList.remove('dentro'); $('#sobre').hidden = !!(guarda.ler('quizToken') || chegada) || !$('form[data-f=entrar],.carregando,.falhou'); document.body.classList.toggle('jogando', !!$('.op,.festa')); window.scrollTo(0, 0); }
 function espera(t) { mostrar('<div class="carregando">' + ($('#logo') ? '<img src="' + $('#logo').src + '" alt="">' : '') + '<p>' + (t || 'Abrindo…') + '</p></div>'); }
 var RECADO = '<div id="recado" class="recado" role="alert" hidden></div>', VOLTAR = '<button class="elo" data-v="inicio">Voltar</button>';
 function campo(id, nome, extra, valor) { return '<label for="' + id + '">' + nome + '</label><input id="' + id + '" value="' + esc(valor) + '" ' + (extra || '') + '>'; }
@@ -569,9 +588,9 @@ function rodape() { var u = contaIgreja(); $('#pe').innerHTML = (u ? '<a href="'
 // ---------- entrada ----------
 // Os ajustes públicos só são pedidos quando a tela de entrada vai aparecer: quem já está dentro abre o Quiz com uma ida a menos ao servidor.
 function abrirPublico() {
-  return pedir('config', linkServos ? {linkServos: linkServos} : linkCanal ? {canal: linkCanal} : linkAmigo ? {amigo: linkAmigo} : {}).then(function (r) { publico = r; rodape(); $('#nome').textContent = document.title = r.nomeQuiz; return r; });
+  return pedir('config', linkServos ? {linkServos: linkServos} : linkCanal ? {canal: linkCanal} : linkAmigo ? {amigo: linkAmigo} : {}).then(function (r) { publico = r; rodape(); $('#nome').textContent = r.nomeQuiz; document.title = r.nomeQuiz + ': quiz católico com o Padre Rodrigo Dias'; return r; });
 }
-function semAbrir(e) { mostrar('<div class="carta">' + RECADO + '<button class="b1" onclick="location.reload()">Tentar de novo</button></div>'); recado(e.message); }
+function semAbrir(e) { mostrar('<div class="carta falhou">' + RECADO + '<button class="b1" onclick="location.reload()">Tentar de novo</button></div>'); recado(e.message); }
 function telaEntrada(aviso) {
   if (!publico.nomeQuiz) { espera(); return abrirPublico().then(function () { telaEntrada(aviso); }).catch(semAbrir); }
   mostrar('<form class="carta" data-f="entrar"><h2>' + (linkServos ? SERVOS_T : 'Entrar') + '</h2>' + (linkServos ? '<p class="leve">Entre com o seu cadastro. Depois é só confirmar.</p>' : '') + campoU('apelido', 'Nome de usuário') + campoOlho('senha', 'Senha', 'autocomplete="current-password" required') +
