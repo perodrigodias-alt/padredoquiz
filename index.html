@@ -75,14 +75,14 @@ label{display:block;font:500 15px var(--texto);margin:14px 0 6px}
 input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;font:17px var(--texto);padding:12px 14px;border:1.5px solid #cdbfa8;border-radius:12px;background:#fffdfa;color:var(--tinta);min-height:50px}
 textarea{resize:vertical;line-height:1.4}
 :focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
-.marcar{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-weight:400}
+.marcar{display:flex;gap:10px;align-items:flex-start;margin:0;padding:11px 0;font-weight:400}
 .marcar input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--c)}
 button{font:600 17px var(--texto);cursor:pointer;color:inherit}
 button:disabled{opacity:.55;cursor:default}
 .b1,.b2{width:100%;border-radius:14px;padding:14px;min-height:54px;margin-top:14px}
 .b1{background:var(--c);color:#fff;border:0;border-bottom:3px solid var(--c3)}
 .b2{background:#fff;color:var(--c);border:1.5px solid var(--c)}
-.elo{background:none;border:0;color:var(--c);font:500 16px var(--texto);text-decoration:underline;padding:10px 0;min-height:44px;margin-right:18px}
+.elo{background:none;border:0;color:var(--c);font:500 16px var(--texto);text-decoration:underline;padding:10px 0;min-height:44px;margin-right:18px}.b1+.elo,.b2+.elo{margin-top:8px}
 .peq{width:auto;min-height:44px;padding:8px 14px;margin:0;font-size:15px}
 .fila{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 summary{cursor:pointer;padding:12px 0;font-weight:500;color:var(--c)}
@@ -139,7 +139,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:500;color:var(--c)}
 .quem{overflow-wrap:anywhere;font-weight:600;line-height:1.3}.quem small,.pts small{display:block;font:400 14px/1.35 var(--texto);color:var(--suave)}.quem small.fogo,.item small.fogo{color:#8a5600;font-weight:500}
 .sl{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:5px;border-radius:50%;border:2px solid #b8862a;background:linear-gradient(145deg,#ffeeb4,#e6b645);color:#3a2410;font:700 11px/1 var(--texto);vertical-align:2px}
 .sl.l2{border-color:#8d979e;background:linear-gradient(145deg,#fafbfc,#c3cbd0)}.sl.l3{border-color:#96602c;background:linear-gradient(145deg,#f6d3ae,#cf9160)}
-.pts{text-align:right;white-space:nowrap}.pts b{display:block;font-weight:700;line-height:1.3}.pts .elo,.sub{margin:0;padding:4px 0;min-height:32px;font-size:14px}
+.pts{text-align:right;white-space:nowrap}.pts b{display:block;font-weight:700;line-height:1.3}.pts .elo,.sub{margin:0;padding:4px 0;min-height:32px;font-size:14px}.pts .elo{position:relative}.pts .elo::after{content:"";position:absolute;inset:-7px -12px}
 .med{grid-column:2/4;justify-self:start;display:flex;align-items:center;gap:5px;min-height:44px;padding:4px 0;background:none;border:0;color:var(--c);font-size:15px}.med svg{display:block;width:clamp(27px,8.6vw,36px);height:clamp(27px,8.6vw,36px)}.med span{margin-left:4px}
 .ondedo{grid-column:2/4;margin:4px 0 6px;padding:4px 12px;border-radius:12px;background:var(--papel)}
 .ext{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--linha);font-size:16px;line-height:1.35}.ext:first-child{border-top:0}.ext b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}.ext small{display:block;color:var(--suave);font-size:14px}.ondedo .ext{padding:7px 0;font-size:15px}
@@ -219,7 +219,7 @@ a.app{color:inherit;text-decoration:none;text-align:center}
 @keyframes sobe{from{transform:translateY(46px);opacity:0}}@keyframes surge{from{transform:scale(.4);opacity:0}}
 @media (prefers-reduced-motion:reduce){.confete{display:none}}
 footer a,.carta p a{color:var(--c)}
-.dentro #sobre{display:none}#sobre{margin-top:-28px}#sobre h2{font-size:25px}#sobre h2:not(:first-child){margin-top:20px}#sobre ol{margin:8px 0 14px;padding-left:24px}#sobre li{margin:7px 0;padding-left:4px}#sobre li::marker{font-weight:600;color:var(--c)}
+.dentro #sobre{display:none}#sobre{margin-top:-28px}#sobre p a{display:inline-block;padding:9px 4px;margin:-3px -4px}#sobre h2{font-size:25px}#sobre h2:not(:first-child){margin-top:20px}#sobre ol{margin:8px 0 14px;padding-left:24px}#sobre li{margin:7px 0;padding-left:4px}#sobre li::marker{font-weight:600;color:var(--c)}
 footer{text-align:center;font-size:14px;color:var(--suave);padding:0 0 30px}
 </style>
 </head>
@@ -607,9 +607,9 @@ function icones(inicio) {
   if (inicio) querCasa = false;
   if ($('.carregando')) return; // enquanto a outra tela não chega, tudo fica como estava
   var c = $('#casa'), s = $('#insta'), entrada = !!$('form[data-f=entrar]'); c.hidden = !!inicio; c.classList.toggle('indo', querCasa);
-  s.hidden = !!$('.op,.festa,.codigo,[data-nivel],[data-comecar],#tela form:not([data-f=entrar]):not([data-f=amigoPedir])'); // some nas perguntas e nos formulários
+  s.hidden = !!(eu && eu.perfil === 'paroco') || !!$('.op,.festa,.codigo,[data-nivel],[data-comecar],#tela form:not([data-f=entrar]):not([data-f=amigoPedir])'); // some nas perguntas, nos formulários e no Modo pároco, para não cobrir os botões
   document.body.classList.toggle('cominsta', !s.hidden); document.body.classList.toggle('entrando', entrada);
-  if (!s.hidden && !entrada && !sigaVez && eu && eu.perfil !== 'paroco') { s.classList.remove('so'); sigaVez = setTimeout(function () { s.classList.add('so'); }, 6000); } // o "Siga o Padre" ao lado aparece uma vez só, por 6 segundos
+  if (!s.hidden && !entrada && !sigaVez && eu) { s.classList.remove('so'); sigaVez = setTimeout(function () { s.classList.add('so'); }, 6000); } // o "Siga o Padre" ao lado aparece uma vez só, por 6 segundos
 }
 if (window.IntersectionObserver) new IntersectionObserver(function (l) { document.body.classList.toggle('lendo', l[l.length - 1].isIntersecting); }, {rootMargin: '0px 0px -90px 0px'}).observe($('#sobre'));
 function temEscrito() { return [].some.call(tela.querySelectorAll('form'), function (f) { return /^(cadastrar|sugerir|contarProblema|adm\w+)$/.test(f.dataset.f) && [].some.call(f.elements, function (e) { return /^(text|textarea|email)$/.test(e.type) && e.value !== e.defaultValue; }); }); }
@@ -1235,7 +1235,7 @@ function camposCredito() { // "Pergunta enviada por @fulano": só se a pessoa qu
   if (eu.menor && !eu.redeOk) return '';
   var o = function (v, t) { return '<label class="marcar"><input type="radio" name="credito" value="' + v + '"' + (v ? '' : ' checked') + '> <span>' + t + '</span></label>'; };
   return '<h3>Quer que apareça quem enviou? É opcional</h3><p class="leve">Se a pergunta entrar no Quiz, isto aparece para todos, depois da resposta. Você pode tirar quando quiser, nesta mesma tela.</p>' + o('', 'Não mostrar') + o('quiz', 'Mostrar o meu usuário do Quiz: ' + esc(eu.apelido)) +
-    (eu.menor ? '' : o('ambos', 'Mostrar o meu usuário e também o meu Instagram, para quem quiser me seguir') + '<div id="insta" hidden>' + campoU('instagramMeu', 'Seu Instagram').replace(' required', '').replace('maxlength="25"', 'maxlength="60"').replace('autocomplete="username"', 'autocomplete="off"') + '</div>');
+    (eu.menor ? '' : o('ambos', 'Mostrar o meu usuário e também o meu Instagram, para quem quiser me seguir') + '<div id="campoInsta" hidden>' + campoU('instagramMeu', 'Seu Instagram').replace(' required', '').replace('maxlength="25"', 'maxlength="60"').replace('autocomplete="username"', 'autocomplete="off"') + '</div>');
 }
 function porErro() { var V = eu.valores; return 'Durante ' + pl(V.diasErro, 'dia', 'dias') + ', você ganha mais ' + pl(V.erro, 'ponto', 'pontos') + ' por pessoa que errar a sua pergunta' + (V.tetoErro ? ', até ' + pl(V.tetoErro * V.erro, 'ponto', 'pontos') : '') + '.'; }
 // CONVITE PARA SUGERIR (pedido dele, 23/12/2026): uma vez só, quando a pessoa volta para o início depois de jogar.
@@ -1257,7 +1257,7 @@ var UA = navigator.userAgent, NO_APP = matchMedia('(display-mode: standalone)').
   DENTRO = /Instagram|FBA[NV]/.test(UA), // aberto dentro do Instagram ou do Facebook
   CELULAR = IPHONE || /Android/.test(UA) || /X11; Linux/.test(UA) && navigator.maxTouchPoints > 1, // o último: celular de tela larga que pede a versão de computador
   janelaInstalar = null;
-addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); janelaInstalar = ev; if ($('#salvando')) salvarNoCelular(true); else if ($('#instalarJa')) $('#instalarJa').hidden = false; });
+addEventListener('beforeinstallprompt', function (ev) { ev.preventDefault(); janelaInstalar = ev; if ($('#salvando')) salvarNoCelular(true); else if ($('#instalarJa')) { mexeu(); $('#instalarJa').hidden = false; } });
 // O VÍDEO QUE APARECE AO ABRIR (pedido dele, 25/12/2026, 12h58): uma vez só em cada celular, no início; depois, fica no botão "Salvar no celular".
 function ensinarASalvar() {
   if (!CELULAR || NO_APP || guarda.ler('quizSalvar') || $('#porcima').innerHTML) return false;
@@ -1604,7 +1604,7 @@ document.addEventListener('click', function (ev) {
 });
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('#guia [data-fechar]')) fecharPorCima(); });
 ['mouseover', 'focusin'].forEach(function (k) { document.addEventListener(k, function (ev) { var b = ev.target.closest && ev.target.closest('.col'); if (b) lerColuna(b); }); }); // no computador, basta passar por cima
-document.addEventListener('change', function (ev) { if (ev.target.name === 'credito' && $('#insta')) $('#insta').hidden = ev.target.value !== 'ambos'; if (ev.target.id === 'qualEdicao') return telaColocacao(colAgora.volta[0], '', '', ev.target.value); if (ev.target.id === 'qualMissao') return telaColocacao('missao', '', ev.target.value); if (ev.target.id === 'semParoquia' && ev.target.checked) $('#paroquia').value = ''; if (ev.target.id === 'semPastoral' && ev.target.checked) $('#pastoral').value = ''; if (ev.target.id === 'paroquia' && ev.target.value) $('#semParoquia').checked = false; if (ev.target.id === 'pastoral' && ev.target.value) $('#semPastoral').checked = false; if (ev.target.id === 'comApelido') { arte.comApelido = ev.target.checked; refazerArte(); } if (ev.target.id === 'idade') $('#resp').hidden = ev.target.value !== 's'; if (ev.target.dataset.grupo) pedir('admGrupo', {id: ev.target.dataset.grupo, grupo: ev.target.value}).then(function () { recado('Grupo mudado.', true); }).catch(function (e) { recado(e.message); }); });
+document.addEventListener('change', function (ev) { if (ev.target.name === 'credito' && $('#campoInsta')) $('#campoInsta').hidden = ev.target.value !== 'ambos'; if (ev.target.id === 'qualEdicao') return telaColocacao(colAgora.volta[0], '', '', ev.target.value); if (ev.target.id === 'qualMissao') return telaColocacao('missao', '', ev.target.value); if (ev.target.id === 'semParoquia' && ev.target.checked) $('#paroquia').value = ''; if (ev.target.id === 'semPastoral' && ev.target.checked) $('#pastoral').value = ''; if (ev.target.id === 'paroquia' && ev.target.value) $('#semParoquia').checked = false; if (ev.target.id === 'pastoral' && ev.target.value) $('#semPastoral').checked = false; if (ev.target.id === 'comApelido') { arte.comApelido = ev.target.checked; refazerArte(); } if (ev.target.id === 'idade') $('#resp').hidden = ev.target.value !== 's'; if (ev.target.dataset.grupo) pedir('admGrupo', {id: ev.target.dataset.grupo, grupo: ev.target.value}).then(function () { recado('Grupo mudado.', true); }).catch(function (e) { recado(e.message); }); });
 document.addEventListener('submit', function (ev) {
   ev.preventDefault(); var f = ev.target, a = f.dataset.f, b = f.querySelector('.b1,.b2'); f.querySelectorAll('[data-olho]').forEach(function (x) { verSenha(x, false); });
   if ($('#senha2') && f.contains($('#senha2')) && v('senha') !== v('senha2')) return recado('As duas senhas estão diferentes.');
