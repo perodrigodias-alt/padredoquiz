@@ -109,7 +109,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:500;color:var(--c)}
 .vez{display:flex;flex-direction:column}.vez small{order:2}.conta{display:block;margin-top:4px;font:700 25px/1.2 var(--titulo);font-variant-numeric:tabular-nums lining-nums;color:var(--c)}
 .barra{height:8px;border-radius:4px;background:var(--linha);overflow:hidden;margin:4px 0 18px}.barra i{display:block;height:100%;background:var(--c);transition:width .3s}
 .pergunta{font:700 27px/1.2 var(--titulo);font-variant-numeric:lining-nums;margin:0 0 16px}
-.figura{position:relative;aspect-ratio:4/3;border:1px solid #e4dac6;border-radius:14px;overflow:hidden;background:#f3ecdf;margin:0 0 14px;display:flex;align-items:center;justify-content:center}.figura img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;object-fit:cover}.figura p,.figura .b2{position:relative;z-index:1;margin:16px}.figura.peq{max-width:220px;margin:0 0 10px}
+.figura{position:relative;aspect-ratio:4/3;border:1px solid #e4dac6;border-radius:14px;overflow:hidden;background:#f3ecdf;margin:0 0 14px;display:flex;align-items:center;justify-content:center}.figura img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;object-fit:cover}.figura p,.figura .b2{position:relative;z-index:1;margin:16px}.figura p{animation:aparece .2s .4s backwards}@keyframes aparece{from{opacity:0}}.figura.peq{max-width:220px;margin:0 0 10px}
 .op{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid #cdbfa8;border-radius:14px;padding:12px 14px;min-height:60px;margin-top:10px;font:500 17px/1.3 var(--texto)}
 .op span{flex:none;width:34px;height:34px;border-radius:10px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700}
 .op.certa{border-color:var(--certo);background:var(--certo2)}.op.certa span{background:var(--certo)}
@@ -877,7 +877,7 @@ function avisoLugar(l) { // o lugar no geral e na semana, com o que falta para s
   return '<button class="aviso" data-aba="' + (g || !s ? 'geral' : 'semana') + '">' + selo + '<span>' + frase + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>';
 }
 function telaInicio() {
-  espera();
+  espera(); trazTodas();
   return pedir('inicio').then(function (r) { return letras.then(function () { return r; }); }).then(function (r) {
     eu = r; $('#nome').textContent = document.title = r.nomeQuiz; rodape(); if (r.hoje && diaVestido && r.hoje !== diaVestido && !window.QUIZ_DIA) vestirDia(r.hoje); // virou o dia com a página aberta
     if (linkServos && r.perfil === 'participante' && r.servo !== 'sim') return telaVirarServo();
@@ -938,21 +938,45 @@ function jogar(id) {
   return pedir('iniciar', {missao: id}).then(function (r) { aberta = {t: r, i: 0, seq: 0}; adiantaImagem(r.perguntas); if (r.limite || (r.uma && r.resumo)) telaAmanha(r); else if (r.uma) telaUma(); else if (r.escolher) telaNivel(); else telaPergunta(); }).catch(function (e) { if (!e.sair) return telaInicio().then(function () { recado(e.message); }); });
 }
 // A imagem da pergunta, quando há: fica em cima do texto, antes e depois da resposta. O nome do arquivo é conferido aqui também.
-function imagemDe(q) { return q && /^[a-z0-9-]{1,40}\.(jpg|png|webp)$/.test(q.imagem || '') ? 'img/' + q.imagem : ''; }
-function figura(q) { var s = imagemDe(q); return s ? '<div class="figura">' + quadro(s) + '</div>' : ''; }
-function quadro(s) { return '<p class="leve" role="status">Carregando a imagem…</p><img src="' + s + '" alt="Imagem da pergunta" width="800" height="600">'; }
-// Na internet fraca, a imagem demora (relato de 27/12/2026, 2h02): o quadro avisa, tenta de novo sozinho na primeira falha e, passados 8 segundos, oferece o toque. O lugar é o mesmo do começo ao fim: nada se mexe.
-function vigiaImagem() { var i = $('.figura img'); if (i && !i.complete) setTimeout(function () { if (i.isConnected && !i.complete && !i.parentNode.querySelector('.b2')) ofereceImagem(i, 'A imagem está demorando.'); }, 8000); }
-function ofereceImagem(i, por) { var p = i.parentNode.querySelector('p'); if (p) p.outerHTML = '<button type="button" class="b2" data-figura="' + esc(i.getAttribute('src').split('?')[0]) + '">' + por + ' Tocar para tentar de novo.</button>'; }
+function imagemDe(q) { return q && /^[a-z0-9-]{1,40}\.(jpg|png|webp)$/.test(q.imagem || '') ? q.imagem : ''; }
+function figura(q) { var n = imagemDe(q); return n ? '<div class="figura">' + quadro(n) + '</div>' : ''; }
+function quadro(n, deNovo) { return '<p class="leve" role="status">Carregando a imagem…</p><img data-nome="' + n + '" src="' + (imagens[n] || 'img/' + n + (deNovo ? '?' + Date.now() : '')) + '" alt="Imagem da pergunta" width="800" height="600">'; }
+// AS IMAGENS VÊM ANTES DA HORA (27/12/2026, dois relatos de imagem que não apareceu). Nos dois era a primeira imagem, uns 7 minutos depois de abrir o Quiz: a ligação do celular com o site,
+// parada desde a abertura, pode já ter caído, e o pedido fica sem resposta. Por isso elas vêm logo que a pessoa entra e ficam na memória da página até a hora da pergunta.
+// Imagem nova em img/: pôr o nome em IMAGENS. RESERVA é um segundo caminho para os mesmos arquivos, para quando o primeiro não responde.
+var IMAGENS = ['i-01.jpg', 'i-02.jpg', 'i-03.jpg', 'i-04.jpg'], RESERVA = 'https://raw.githubusercontent.com/perodrigodias-alt/padredoquiz/main/img/', imagens = {}, trouxe = false;
+function chegou(i) { return i.complete && i.naturalWidth > 0; }
+function buscaImagem(n, de) { // a primeira que chegar fica na memória; se a pergunta já estiver na tela sem a imagem, entra ali
+  var c = window.AbortController && new AbortController(), t = setTimeout(function () { if (c) c.abort(); }, 30000);
+  return fetch(de + n, {signal: c ? c.signal : undefined, priority: 'low'}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.blob(); }).then(function (b) {
+    if (!imagens[n]) imagens[n] = URL.createObjectURL(b);
+    var i = $('.figura img'); if (i && i.dataset.nome === n && !chegou(i)) i.src = imagens[n];
+  }).finally(function () { clearTimeout(t); }).catch(function () {});
+}
+function trazImagens(l, vez) { // até quatro vezes, um caminho de cada vez, com uma pausa maior entre elas
+  l = l.filter(function (n) { return !imagens[n]; }); if (!l.length || vez > 3) return;
+  Promise.all(l.map(function (n) { return buscaImagem(n, vez % 2 ? RESERVA : 'img/'); })).then(function () { setTimeout(function () { trazImagens(l, vez + 1); }, 3000 * (vez + 1)); });
+}
+function trazTodas() { // depois de a primeira tela abrir, para não a atrasar
+  if (trouxe) return; trouxe = true; var f = function () { trazImagens(IMAGENS, 0); };
+  if (document.readyState === 'complete') f(); else addEventListener('load', f);
+}
+function adiantaImagem(l) { trazImagens((l || []).map(imagemDe).filter(String), 0); }
+// Na tela sem a imagem, o quadro avisa; aos 3 segundos busca também pelo outro caminho e aos 8 oferece o toque. O lugar é o mesmo do começo ao fim: nada se mexe.
+function vigiaImagem() {
+  var i = $('.figura img'), falta = function () { return i.isConnected && !chegou(i); }; if (!i || chegou(i)) return;
+  setTimeout(function () { if (falta()) buscaImagem(i.dataset.nome, RESERVA); }, 3000);
+  setTimeout(function () { if (falta()) ofereceImagem(i, 'A imagem está demorando.'); }, 8000);
+}
+function ofereceImagem(i, por) { var p = i.parentNode.querySelector('p'); if (p) p.outerHTML = '<button type="button" class="b2" data-figura="' + esc(i.dataset.nome) + '">' + por + ' Tocar para tentar de novo.</button>'; }
 document.addEventListener('load', function (e) { // chegou: sai o aviso
   var i = e.target, d = i && i.parentNode; if (!d || !d.classList || !d.classList.contains('figura')) return;
   i.style.visibility = ''; [].forEach.call(d.querySelectorAll('p,.b2'), function (x) { x.remove(); });
 }, true);
-function adiantaImagem(l) { (l || []).forEach(function (q) { var s = imagemDe(q); if (s) new Image().src = s; }); }
-document.addEventListener('error', function (e) { // não abriu: a pessoa pode tentar de novo sem perder a pergunta
+document.addEventListener('error', function (e) { // não abriu: tenta sozinha pelo outro caminho e, se falhar também, a pessoa tenta de novo sem perder a pergunta
   var i = e.target, d = i && i.parentNode; if (!d || !d.classList || !d.classList.contains('figura')) return;
   i.style.visibility = 'hidden';
-  if (!i.dataset.vez) { i.dataset.vez = 1; setTimeout(function () { if (i.isConnected) i.src = i.getAttribute('src').split('?')[0] + '?' + Date.now(); }, 1500); }
+  if (!i.dataset.vez) { i.dataset.vez = 1; setTimeout(function () { if (i.isConnected && !chegou(i)) i.src = imagens[i.dataset.nome] || RESERVA + i.dataset.nome; }, 1500); }
   else ofereceImagem(i, 'A imagem não abriu.');
 }, true);
 // Quiz Senha: a pergunta que abre o jogo do dia. Usa a mesma tela da missão. Quem erra as duas chances recebe outra pergunta, que já vem na volta.
@@ -1397,7 +1421,8 @@ function privacidade() { // por cima da tela, para não perder o que a pessoa j�
 
 // ---------- contar um problema ----------
 var onde = '', voltaDoProblema = null;
-function lugar() { var q = $('.op') && aberta && aberta.t.perguntas[aberta.i], h = $('#tela h2'); return q ? 'Pergunta ' + q.id : h ? (/^Olá/.test(h.textContent) ? 'Início' : h.textContent.slice(0, 50)) : ''; }
+function lugar() { var q = $('.op') && aberta && aberta.t.perguntas[aberta.i], h = $('#tela h2'); return q ? 'Pergunta ' + q.id + estadoImagem() : h ? (/^Olá/.test(h.textContent) ? 'Início' : h.textContent.slice(0, 50)) : ''; }
+function estadoImagem() { var i = $('.figura img'); return !i ? '' : ', imagem ' + (!chegou(i) ? 'não chegou' : /^blob:/.test(i.src) ? 'da memória' : i.src.indexOf(RESERVA) ? 'do site' : 'da reserva'); } // no relato, diz se a imagem estava na tela e por onde veio
 function aparelho() { // só o tipo, para achar o problema
   var u = navigator.userAgent, a = function (l) { return (l.filter(function (x) { return x[0].test(u); })[0] || ['', 'outro'])[1]; };
   return a([[/iPhone/, 'iPhone'], [/iPad/, 'iPad'], [/Android/, 'Android'], [/Windows/, 'Windows'], [/Mac/, 'Mac'], [/Linux/, 'Linux']]) + ', ' + a([[/Instagram/, 'dentro do Instagram'], [/FBA[NV]/, 'dentro do Facebook'], [/SamsungBrowser/, 'Samsung Internet'], [/Edg/, 'Edge'], [/OPR/, 'Opera'], [/Firefox|FxiOS/, 'Firefox'], [/Chrome|CriOS/, 'Chrome'], [/Safari/, 'Safari']]) + ', ' + innerWidth + ' px';
@@ -1620,7 +1645,7 @@ document.addEventListener('click', function (ev) {
   else if (d.formato) { arte.formato = d.formato; refazerArte(); } else if ('compartilhar' in d) compartilhar(); else if (d.copiar) copiar(d.copiar); else if ('trocar' in d) arte.trocar(); else if ('voltararte' in d) arte.voltar(); else if (d.distintivo) arteDistintivo(d.distintivo);
   else if (d.arte) { if (d.arte === 'resultado') arteResultado(); else if (d.arte === 'desafio') arteDesafio(0); else if (d.arte === 'dias') arteDias(); else comBotao(b, function () { return fazerArteParoco(d.arte); }); }
   else if ('sair' in d) comBotao(b, function () { if (guarda.ler('quizParoco')) return modoParoco(); return pedir('sair').catch(function () {}).then(function () { eu = null; guarda.por('quizToken', ''); telaEntrada(); }); });
-  else if (d.figura) { b.parentNode.innerHTML = quadro(esc(d.figura) + '?' + Date.now()); vigiaImagem(); }
+  else if (d.figura) { b.parentNode.innerHTML = quadro(esc(d.figura), true); vigiaImagem(); }
   else if (d.sit) comBotao(b, function () { return pedir('admSituacao', {tipo: d.tipo, id: d.id, situacao: d.sit, lida: d.tipo === 'pergunta' ? ['enunciado', 'a', 'b', 'c', 'd', 'correta', 'explicacao', 'fonte', 'nivel', 'dica'].map(function (k) { return adm.perguntas.filter(function (q) { return q.id === d.id; })[0][k] || ''; }).concat(adm.perguntas.filter(function (q) { return q.id === d.id; })[0].imagem || []).join('|') : ''}).then(function () { return pedir('admPerguntas'); }).then(function (r) { var y = window.scrollY, m = d.tipo === 'missao' ? d.id : r.perguntas.filter(function (q) { return q.id === d.id; })[0].missao; adm = r; if (d.tipo === 'missao' && d.sit === 'Arquivada') return telaAdmPerguntas(); telaAdmMissao(m, d.tipo === 'missao' ? 'Pronto.' : ''); if (d.tipo !== 'missao') window.scrollTo(0, y); }); });
 });
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('#guia [data-fechar]')) fecharPorCima(); });
