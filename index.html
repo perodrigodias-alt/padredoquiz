@@ -109,7 +109,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:500;color:var(--c)}
 .vez{display:flex;flex-direction:column}.vez small{order:2}.conta{display:block;margin-top:4px;font:700 25px/1.2 var(--titulo);font-variant-numeric:tabular-nums lining-nums;color:var(--c)}
 .barra{height:8px;border-radius:4px;background:var(--linha);overflow:hidden;margin:4px 0 18px}.barra i{display:block;height:100%;background:var(--c);transition:width .3s}
 .pergunta{font:700 27px/1.2 var(--titulo);font-variant-numeric:lining-nums;margin:0 0 16px}
-.figura{aspect-ratio:4/3;border:1px solid #e4dac6;border-radius:14px;overflow:hidden;background:#f3ecdf;margin:0 0 14px;display:flex;align-items:center;justify-content:center}.figura img{display:block;width:100%;height:100%;object-fit:cover}.figura .b2{margin:16px}.figura.peq{max-width:220px;margin:0 0 10px}
+.figura{position:relative;aspect-ratio:4/3;border:1px solid #e4dac6;border-radius:14px;overflow:hidden;background:#f3ecdf;margin:0 0 14px;display:flex;align-items:center;justify-content:center}.figura img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;object-fit:cover}.figura p,.figura .b2{position:relative;z-index:1;margin:16px}.figura.peq{max-width:220px;margin:0 0 10px}
 .op{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid #cdbfa8;border-radius:14px;padding:12px 14px;min-height:60px;margin-top:10px;font:500 17px/1.3 var(--texto)}
 .op span{flex:none;width:34px;height:34px;border-radius:10px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700}
 .op.certa{border-color:var(--certo);background:var(--certo2)}.op.certa span{background:var(--certo)}
@@ -602,7 +602,7 @@ document.addEventListener('click', function (ev) {
 new MutationObserver(mexeu).observe($('#porcima'), {childList: true}); // uma janela abriu ou fechou
 // As letras chegam pela internet e mudam as linhas do texto: a primeira tela espera por elas, no máximo 2,5 segundos.
 var letras = !document.fonts || !document.fonts.load ? Promise.resolve() : Promise.race([Promise.all(['500 17px Jost', '700 28px "Cormorant Garamond"'].map(function (f) { return document.fonts.load(f); })), new Promise(function (r) { setTimeout(r, 2500); })]).catch(function () {});
-function mostrar(html, inicio) { mexeu(); tela.innerHTML = html; icones(inicio); document.documentElement.classList.remove('dentro'); $('#sobre').hidden = !!(guarda.ler('quizToken') || chegada) || !$('form[data-f=entrar],.carregando,.falhou'); document.body.classList.toggle('jogando', !!$('.op,.festa')); window.scrollTo(0, 0); vigiar(); }
+function mostrar(html, inicio) { mexeu(); tela.innerHTML = html; icones(inicio); document.documentElement.classList.remove('dentro'); $('#sobre').hidden = !!(guarda.ler('quizToken') || chegada) || !$('form[data-f=entrar],.carregando,.falhou'); document.body.classList.toggle('jogando', !!$('.op,.festa')); window.scrollTo(0, 0); vigiar(); vigiaImagem(); }
 // A CASINHA E O INSTAGRAM (pedidos dele, 25/12/2026, 11h58). inicio: a tela inicial, ou um passo que não se pula, como guardar o código: ali a casinha não aparece.
 var voando = 0, querCasa = false, sigaVez = 0;
 function icones(inicio) {
@@ -939,11 +939,21 @@ function jogar(id) {
 }
 // A imagem da pergunta, quando há: fica em cima do texto, antes e depois da resposta. O nome do arquivo é conferido aqui também.
 function imagemDe(q) { return q && /^[a-z0-9-]{1,40}\.(jpg|png|webp)$/.test(q.imagem || '') ? 'img/' + q.imagem : ''; }
-function figura(q) { var s = imagemDe(q); return s ? '<div class="figura"><img src="' + s + '" alt="Imagem da pergunta" width="800" height="600"></div>' : ''; }
+function figura(q) { var s = imagemDe(q); return s ? '<div class="figura">' + quadro(s) + '</div>' : ''; }
+function quadro(s) { return '<p class="leve" role="status">Carregando a imagem…</p><img src="' + s + '" alt="Imagem da pergunta" width="800" height="600">'; }
+// Na internet fraca, a imagem demora (relato de 27/12/2026, 2h02): o quadro avisa, tenta de novo sozinho na primeira falha e, passados 8 segundos, oferece o toque. O lugar é o mesmo do começo ao fim: nada se mexe.
+function vigiaImagem() { var i = $('.figura img'); if (i && !i.complete) setTimeout(function () { if (i.isConnected && !i.complete && !i.parentNode.querySelector('.b2')) ofereceImagem(i, 'A imagem está demorando.'); }, 8000); }
+function ofereceImagem(i, por) { var p = i.parentNode.querySelector('p'); if (p) p.outerHTML = '<button type="button" class="b2" data-figura="' + esc(i.getAttribute('src').split('?')[0]) + '">' + por + ' Tocar para tentar de novo.</button>'; }
+document.addEventListener('load', function (e) { // chegou: sai o aviso
+  var i = e.target, d = i && i.parentNode; if (!d || !d.classList || !d.classList.contains('figura')) return;
+  i.style.visibility = ''; [].forEach.call(d.querySelectorAll('p,.b2'), function (x) { x.remove(); });
+}, true);
 function adiantaImagem(l) { (l || []).forEach(function (q) { var s = imagemDe(q); if (s) new Image().src = s; }); }
 document.addEventListener('error', function (e) { // não abriu: a pessoa pode tentar de novo sem perder a pergunta
   var i = e.target, d = i && i.parentNode; if (!d || !d.classList || !d.classList.contains('figura')) return;
-  d.innerHTML = '<button type="button" class="b2" data-figura="' + esc(i.getAttribute('src').split('?')[0]) + '">A imagem não abriu. Tocar para tentar de novo.</button>';
+  i.style.visibility = 'hidden';
+  if (!i.dataset.vez) { i.dataset.vez = 1; setTimeout(function () { if (i.isConnected) i.src = i.getAttribute('src').split('?')[0] + '?' + Date.now(); }, 1500); }
+  else ofereceImagem(i, 'A imagem não abriu.');
 }, true);
 // Quiz Senha: a pergunta que abre o jogo do dia. Usa a mesma tela da missão. Quem erra as duas chances recebe outra pergunta, que já vem na volta.
 function telaDia() {
@@ -1610,7 +1620,7 @@ document.addEventListener('click', function (ev) {
   else if (d.formato) { arte.formato = d.formato; refazerArte(); } else if ('compartilhar' in d) compartilhar(); else if (d.copiar) copiar(d.copiar); else if ('trocar' in d) arte.trocar(); else if ('voltararte' in d) arte.voltar(); else if (d.distintivo) arteDistintivo(d.distintivo);
   else if (d.arte) { if (d.arte === 'resultado') arteResultado(); else if (d.arte === 'desafio') arteDesafio(0); else if (d.arte === 'dias') arteDias(); else comBotao(b, function () { return fazerArteParoco(d.arte); }); }
   else if ('sair' in d) comBotao(b, function () { if (guarda.ler('quizParoco')) return modoParoco(); return pedir('sair').catch(function () {}).then(function () { eu = null; guarda.por('quizToken', ''); telaEntrada(); }); });
-  else if (d.figura) b.parentNode.innerHTML = '<img src="' + esc(d.figura) + '?' + Date.now() + '" alt="Imagem da pergunta" width="800" height="600">';
+  else if (d.figura) { b.parentNode.innerHTML = quadro(esc(d.figura) + '?' + Date.now()); vigiaImagem(); }
   else if (d.sit) comBotao(b, function () { return pedir('admSituacao', {tipo: d.tipo, id: d.id, situacao: d.sit, lida: d.tipo === 'pergunta' ? ['enunciado', 'a', 'b', 'c', 'd', 'correta', 'explicacao', 'fonte', 'nivel', 'dica'].map(function (k) { return adm.perguntas.filter(function (q) { return q.id === d.id; })[0][k] || ''; }).concat(adm.perguntas.filter(function (q) { return q.id === d.id; })[0].imagem || []).join('|') : ''}).then(function () { return pedir('admPerguntas'); }).then(function (r) { var y = window.scrollY, m = d.tipo === 'missao' ? d.id : r.perguntas.filter(function (q) { return q.id === d.id; })[0].missao; adm = r; if (d.tipo === 'missao' && d.sit === 'Arquivada') return telaAdmPerguntas(); telaAdmMissao(m, d.tipo === 'missao' ? 'Pronto.' : ''); if (d.tipo !== 'missao') window.scrollTo(0, y); }); });
 });
 document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && $('#guia [data-fechar]')) fecharPorCima(); });
