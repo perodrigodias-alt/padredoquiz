@@ -138,10 +138,10 @@ summary{cursor:pointer;padding:12px 0;font-weight:500;color:var(--c)}
 .jt{display:flex;align-items:center;gap:8px;margin:20px 0 10px;font:600 15px/1.2 var(--texto);color:var(--suave)}.jt::after{content:"";flex:1;height:1px;background:var(--linha)}
 .jo{display:block;width:100%;margin:0 0 12px;padding:0;overflow:hidden;text-align:left;font:400 16px/1.35 var(--texto);color:var(--tinta);background:#fff;border:1.5px solid var(--linha);border-radius:18px}
 .jo b,.jo small,.jc,.jb,.jb i{display:block}.jo b{font-weight:600;font-size:18px;line-height:1.2;overflow-wrap:anywhere}.jo small{margin-top:3px;font-size:14.5px;line-height:1.35;color:var(--suave)}
-.ja{display:flex;align-items:center;gap:12px;padding:14px}.ja>span:last-child{flex:1;min-width:0}.jm{position:relative;flex:none;width:68px;height:68px}.jm>svg{display:block;width:68px;height:68px}
+.jcab{display:flex;align-items:center;gap:12px;padding:14px}.jcab>span:last-child{flex:1;min-width:0}.jm{position:relative;flex:none;width:68px;height:68px}.jm>svg{display:block;width:68px;height:68px}
 .jc{padding:12px 14px 14px}.jc small{margin:0}.jl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;font-size:15px}.jo .jl b{font-size:15px}.jb{height:12px;margin:6px 0 8px;overflow:hidden;border-radius:6px;background:var(--j0)}.jb i{height:100%;border-radius:6px;background:var(--j)}
 .jo .faz{display:flex;align-items:center;justify-content:center;margin-top:12px;font:600 17px/1.2 var(--texto)}.jo .b2{color:var(--j);border-color:var(--j)}
-.jo.on{border:2px solid var(--j)}.jo.on .ja{background:linear-gradient(120deg,var(--j),var(--j3));color:#fff}.jo.on .ja small{color:#fff}.jo.on small.jd{color:var(--j);font-weight:600}
+.jo.on{border:2px solid var(--j)}.jo.on .jcab{background:linear-gradient(120deg,var(--j),var(--j3));color:#fff}.jo.on .jcab small{color:#fff}.jo.on small.jd{color:var(--j);font-weight:600}
 .jm.ja1>svg{width:76px;height:76px;margin:-4px;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff)}
 .jh{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--j0);font-size:15px;font-weight:500;line-height:1.3}.jh svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--j);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .jh.jv{align-items:flex-start}.jh.jv svg{margin-top:1px}.jh.jv small{margin-top:6px;text-wrap:balance;font-size:14.5px;font-weight:400;color:var(--tinta)}.jh .conta{margin-top:2px;font-size:23px;color:var(--j)}
@@ -1060,7 +1060,7 @@ var JORNADA_MARCADA = [];
 function jeitoDa(m) { return JORNADAS.filter(function (x) { return x[0].test(m.titulo); })[0] || [0, '', '#7d2703', '#4a1701', '#fff1dc', '#e8c39a', 0]; }
 function cartaoJ(m, tipo, medalha, texto, baixo) { // tipo: on (começada), por (por começar) ou tr (trancada, que não se toca)
   var x = jeitoDa(m), e = tipo === 'tr' ? 'div' : 'button';
-  return '<' + e + ' class="jo ' + tipo + '" style="--j:' + x[2] + ';--j3:' + x[3] + ';--j0:' + x[4] + ';--j2:' + x[5] + '"' + (tipo === 'tr' ? '' : ' data-jogar="' + esc(m.id) + '"') + '><span class="ja">' + medalha + '<span><b>' + esc(m.titulo) + '</b>' + (m.descricao ? '<small>' + esc(m.descricao) + '</small>' : '') + texto + '</span></span>' + (baixo ? '<span class="jc">' + baixo + '</span>' : '') + '</' + e + '>';
+  return '<' + e + ' class="jo ' + tipo + '" style="--j:' + x[2] + ';--j3:' + x[3] + ';--j0:' + x[4] + ';--j2:' + x[5] + '"' + (tipo === 'tr' ? '' : ' data-jogar="' + esc(m.id) + '"') + '><span class="jcab">' + medalha + '<span><b>' + esc(m.titulo) + '</b>' + (m.descricao ? '<small>' + esc(m.descricao) + '</small>' : '') + texto + '</span></span>' + (baixo ? '<span class="jc">' + baixo + '</span>' : '') + '</' + e + '>';
 }
 function simbolo(m, ganhou, mais) { var x = jeitoDa(m); return '<span class="jm' + (ganhou ? ' ja1' : '') + '">' + pin(x[1], !ganhou) + (mais || '') + '</span>'; }
 function comecou(m) { return m.novas < m.total || m.hoje > 0 || m.certas > 0 || !!(m.uma && (m.uma.parou || m.uma.volta)); } // quem só errou também já começou
