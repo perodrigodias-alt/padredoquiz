@@ -52,6 +52,14 @@ body[data-luz=aurora] .faixa p,body[data-luz=aurora] .faixa time{text-shadow:0 1
 body[data-luz=aurora] .dia,body[data-luz=aurora] .faixa time{background:rgba(70,20,54,.5)}body[data-luz=aurora] .faixa time{display:inline-block;border-radius:99px;padding:2px 12px;margin-top:8px}
 body[data-luz=aurora] .dia i{background:#fff}body[data-luz=aurora][data-cor=vermelho] .dia i{background:#d0353a}
 @media (min-width:480px){body[data-luz=aurora] header::before{background:url(aurora-larga.jpg) 50% 100%/cover no-repeat;-webkit-mask:none;mask:none}}
+/* CAPA DO DIA (pedido dele, 30/12/2026, 9h): em 31/12 e 1º/1, Nossa Senhora com o Menino e os fogos do Ano Novo no lugar da manjedoura. Fora dos dias marcados em CAPAS, nada muda. */
+body[data-capa=mae] header{background:#1c1a55}
+body[data-capa=mae] header::before{background:url(capa-mae.jpg) 100% 100%/cover no-repeat}
+body[data-capa=mae] .faixa>div:first-child{max-width:186px}
+body[data-capa=mae] .faixa::before{width:300px;background:radial-gradient(closest-side,rgba(38,16,66,.5),rgba(38,16,66,.3) 55%,transparent)}
+body[data-capa=mae] .dia,body[data-capa=mae] .faixa time{background:rgba(38,16,66,.62);white-space:nowrap}body[data-capa=mae] .faixa time{font-size:13px;padding:2px 10px}
+@media (max-width:360px){body[data-capa=mae] header::before{background-position:calc(100% + 28px) 100%}}@media (max-width:340px){body[data-capa=mae] header::before{background-position:calc(100% + 56px) 100%}}
+@media (min-width:480px){body[data-capa=mae] header::before{background:url(capa-mae-larga.jpg) 50% 30%/cover no-repeat}body[data-capa=mae] .faixa>div:first-child{max-width:250px}}
 body[data-luz=aurora].jogando header{background:linear-gradient(100deg,#302c74 0,#84467f 36%,#d4694f 70%,#f5a244 100%)}body[data-luz=aurora].jogando .faixa::before{display:none}
 body[data-visual=natal].jogando header::before{display:none}body[data-visual=natal].jogando .faixa{min-height:48px}body[data-visual=natal].jogando .faixa p,body[data-visual=natal].jogando .faixa time{display:none}
 .marca{display:flex;align-items:center;gap:12px}
@@ -410,6 +418,8 @@ function visualNatal(iso, cor) { // cor = a função corLiturgica
   return false;
 }
 // Aurora (pedido dele, 23/12/2026): na mesma cena, o céu amanhece no Dia de Natal, à 0h de Brasília, e fica assim até a véspera do Batismo do Senhor.
+// Capas com dia certo: a imagem (nome no CSS) e a frase. O nome do dia continua vindo do calendário litúrgico.
+var CAPAS = {'2026-12-31': ['mae', 'Com a Mãe de Deus, rumo ao Ano Novo!'], '2027-01-01': ['mae', 'Feliz Ano Novo, com a Mãe de Deus!']};
 function auroraNatal(iso, cor) { return visualNatal(iso, cor) && (iso.slice(5) >= '12-25' || iso.slice(5) < '02-01'); }
 // Desenhos em linha, na cor do texto do cabeçalho.
 function desenhoLiturgico(s, velas) {
@@ -1974,6 +1984,7 @@ function vestirDia(iso) { // cor, desenho e frase do dia
   diaVestido = iso;
   var l = corLiturgica(iso), t = temaLiturgico(l, iso);
   var natal = visualNatal(iso, corLiturgica); if (natal && iso.slice(5) < '12-25' && iso.slice(5) > '12-01') { l.nome = 'Noite de Natal'; t.frase = FRASES_.estrela; t.simbolo = 'estrela'; } // pedido dele: nada de Advento a partir de 23/12
+  var capa = CAPAS[iso]; if (capa) t.frase = capa[1]; document.body.dataset.capa = capa ? capa[0] : '';
   document.body.dataset.cor = l.cor; document.body.dataset.visual = natal ? 'natal' : ''; document.body.dataset.luz = auroraNatal(iso, corLiturgica) ? 'aurora' : ''; $('#dia').textContent = l.nome; $('#frase').textContent = t.frase; $('#desenho').innerHTML = desenhoLiturgico(t.simbolo, t.velas);
   var lo = $('#logo'), gui = lo && lo.dataset.natal && iso >= '2026-12-25' && iso <= '2027-01-01'; // pedido dele, 25/12/2026: a logo com a guirlanda até 1/1; em 2/1 volta a de sempre, sozinha
   if (lo) { lo.dataset.comum = lo.dataset.comum || lo.src; if (lo.src !== (gui ? lo.dataset.natal : lo.dataset.comum)) lo.src = gui ? lo.dataset.natal : lo.dataset.comum; document.body.dataset.logo = gui ? 'guirlanda' : ''; }
