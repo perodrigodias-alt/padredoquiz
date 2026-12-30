@@ -233,6 +233,14 @@ a.app{color:inherit;text-decoration:none;text-align:center}
 .extras .quadro{display:flex;align-items:center;gap:14px;margin:0 0 10px;padding:12px 14px;text-align:left;font:700 21px/1.2 var(--titulo)}.extras .quadro+.quadro{animation-delay:.75s}.extras .quadro small{margin-top:3px;font:400 15px/1.35 var(--texto)}
 .extras .quadro i{flex:none;width:50px;height:50px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(155deg,#e0338a,#8a3ffc)}.extras .quadro+.quadro i{background:linear-gradient(155deg,#1f7fd1,#1d7f4f)}.extras .quadro svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .extras .b1{margin-top:4px}@media (max-height:600px){.extras .rosto{display:none}}
+/* convite para sugerir (pedido dele, 29/12/2026): o rosto no meio de balões de pergunta, que surgem um por vez e param */
+#guia .pergunte{padding-top:18px}.pergunte .baloes{height:118px;max-width:340px;margin:0 auto 8px}.pergunte .baloes .rosto{position:absolute;left:50%;bottom:0;margin:0 0 0 -44px;width:88px;height:88px}
+.baloes b{position:absolute;padding:8px 14px 9px;border-radius:17px;font:700 20px/1.1 var(--titulo);white-space:nowrap;color:#fff;background:#1763a6;box-shadow:0 5px 14px rgba(90,40,0,.3);animation:surge .45s .35s cubic-bezier(.2,1.5,.5,1) both}
+.baloes b::after{content:"";position:absolute;bottom:-8px;right:16px;border:9px solid transparent;border-bottom-width:0;border-top-color:#1763a6}
+.baloes b:nth-of-type(1){left:0;top:22px}.baloes b:nth-of-type(2){left:50%;margin-left:32px;top:-4px;background:#b01e68;animation-delay:.75s}.baloes b:nth-of-type(2)::after{left:14px;right:auto;border-top-color:#b01e68}
+.baloes b:nth-of-type(3){right:0;top:62px;background:#1d7f4f;animation-delay:1.15s}.baloes b:nth-of-type(3)::after{left:14px;right:auto;border-top-color:#1d7f4f}
+.pergunte .quadro{padding:9px 13px;margin-bottom:8px;gap:13px;font-variant-numeric:lining-nums}.pergunte .quadro+.quadro+.quadro{animation-delay:.95s}.pergunte .quadro+.quadro+.quadro i{background:linear-gradient(155deg,#ff7a00,#c8102e)}.pergunte .quadro i{width:46px;height:46px;color:#fff;font:700 22px/1 var(--titulo);font-variant-numeric:lining-nums}
+@media (max-height:600px){.pergunte .baloes{display:none}}@media (max-width:350px){.pergunte .quadro{padding:8px 13px;font-size:19px}.pergunte .quadro i{display:none}}
 footer a,.carta p a{color:var(--c)}
 .dentro #sobre{display:none}#sobre{margin-top:-28px}#sobre p a{display:inline-block;padding:9px 4px;margin:-3px -4px}#sobre h2{font-size:25px}#sobre h2:not(:first-child){margin-top:20px}#sobre ol{margin:8px 0 14px;padding-left:24px}#sobre li{margin:7px 0;padding-left:4px}#sobre li::marker{font-weight:600;color:var(--c)}
 footer{text-align:center;font-size:14px;color:var(--suave);padding:0 0 30px}
@@ -1403,12 +1411,22 @@ function camposCredito() { // "Pergunta enviada por @fulano": só se a pessoa qu
     (eu.menor ? '' : o('ambos', 'Mostrar o meu usuário e também o meu Instagram, para quem quiser me seguir') + '<div id="campoInsta" hidden>' + campoU('instagramMeu', 'Seu Instagram').replace(' required', '').replace('maxlength="25"', 'maxlength="60"').replace('autocomplete="username"', 'autocomplete="off"') + '</div>');
 }
 function porErro() { var V = eu.valores; return 'Durante ' + pl(V.diasErro, 'dia', 'dias') + ', você ganha mais ' + pl(V.erro, 'ponto', 'pontos') + ' por pessoa que errar a sua pergunta' + (V.tetoErro ? ', até ' + pl(V.tetoErro * V.erro, 'ponto', 'pontos') : '') + '.'; }
-// CONVITE PARA SUGERIR (pedido dele, 23/12/2026): uma vez só, quando a pessoa volta para o início depois de jogar.
+// CONVITE PARA SUGERIR (pedidos dele, 23 e 29/12/2026): quando a pessoa volta para o início depois de responder. No tempo sem limite, que o servidor diz até quando vai, uma vez por semana; fora dele, uma vez só.
 var jogou = false;
 function convidarASugerir() {
-  if (!jogou || eu.perfil !== 'participante' || !eu.bonusSugestao || guarda.ler('quizConvite') || $('#porcima').innerHTML) return;
-  guarda.por('quizConvite', '1', true);
-  $('#porcima').innerHTML = '<div id="guia" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="carta" style="text-align:center"><img class="rostinho" src="' + (document.querySelector('link[rel=icon]') || {}).href + '" alt=""><h2 id="gt">Sugira uma pergunta!</h2><p>Se ela for aprovada pelo Padre Rodrigo, você ganha <b>' + pl(eu.bonusSugestao, 'ponto extra', 'pontos extras') + '</b>.</p>' + (eu.valores.erro ? '<p class="leve">' + porErro() + '</p>' : '') + '<button class="b1" data-v="sugerir">Sugerir uma pergunta</button><button class="b2" data-fechar>Agora não</button></div></div>';
+  var ate = eu.sugestoesLivresAte, viu = guarda.ler('quizConvida'), d = eu.desafio;
+  if (!jogou || eu.perfil !== 'participante' || !eu.bonusSugestao || $('#porcima').innerHTML || (d && d.aberto && !d.comecou)) return; // com o Desafio aberto, primeiro ele
+  if (ate ? viu && Date.parse(eu.hoje) - Date.parse(viu) < 7 * 864e5 : viu || guarda.ler('quizConvite')) return;
+  mostrarConvite();
+}
+function mostrarConvite() {
+  var ate = eu.sugestoesLivresAte, q = function (i, t, s) { return '<div class="quadro"><i>' + i + '</i><span>' + t + '<small>' + s + '</small></span></div>'; };
+  guarda.por('quizConvida', eu.hoje, true); jaVem = null;
+  $('#porcima').innerHTML = '<div id="guia" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="festa extras pergunte">' + confete(26, 520, true) + '<div class="baloes" aria-hidden="true"><b>Quem foi?</b><b>Por quê?</b><b>O que é?</b><img class="rosto" src="' + (document.querySelector('link[rel=icon]') || {}).href + '" alt=""></div><h2 id="gt">Que pergunta você faria?</h2><p>As aprovadas pelo Padre Rodrigo entram no Quiz.</p>' +
+    q('+' + eu.bonusSugestao, pl(eu.bonusSugestao, 'ponto', 'pontos') + ' por aprovada', eu.valores.erro ? 'E mais ' + pl(eu.valores.erro, 'ponto', 'pontos') + ' por pessoa que errar' : 'Eles entram na sua colocação') +
+    (ate ? q('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-1.900-3-3.500-4.600-5.600-4.600a4.600 4.600 0 0 0 0 9.200c2.100 0 3.700-1.600 5.600-4.600s3.500-4.600 5.600-4.600a4.600 4.600 0 0 1 0 9.200c-2.100 0-3.700-1.600-5.600-4.600z"/></svg>', 'Sem limite até ' + porExtenso(ate), 'Envie quantas quiser') : '') +
+    (eu.menor && !eu.redeOk ? '' : q('@', 'O seu @ junto da pergunta', 'Só se você quiser')) +
+    '<button class="b1" data-v="escrever">Sugerir uma pergunta</button><button class="b2" data-fechar>Agora não</button></div></div>';
   $('#guia .b1').focus({preventScroll: true});
 }
 function avisoAutor(a) { // a pergunta que a pessoa sugeriu pegou mais gente desde a última vez que ela olhou
@@ -1489,10 +1507,10 @@ function entrarEmSugerir() {
   jaVem = pedir('minhasSugestoes'); jaVem.catch(function () {});
 }
 function telaSugerir(aviso, vindo) {
-  guarda.por('quizConvite', '1', true); $('#porcima').innerHTML = '';
+  guarda.por('quizConvite', '1', true); guarda.por('quizConvida', eu.hoje, true); $('#porcima').innerHTML = '';
   espera();
   return (vindo ? vindo.catch(function () { return pedir('minhasSugestoes'); }) : pedir('minhasSugestoes')).then(function (r) {
-    mostrar('<form class="carta" data-f="sugerir"><h2>Sugerir uma pergunta</h2><p>O Padre Rodrigo lê todas. Se a sua for aprovada, ela entra no Quiz' + (eu.bonusSugestao ? ' e você ganha <b>' + pl(eu.bonusSugestao, 'ponto', 'pontos') + '</b>' + (eu.sugestoesMes ? ', em até ' + eu.sugestoesMes + ' perguntas por mês' : '') : '') + '.' + valeExtra() + '</p>' + (eu.valores.erro ? '<p>' + porErro() + '</p>' : '') + '<label for="tema">Tema</label><select id="tema">' + TEMAS.map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select>' + camposPergunta({correta: 'a', nivel: 'facil'}) +
+    mostrar('<form class="carta" data-f="sugerir"><h2>Sugerir uma pergunta</h2><p>O Padre Rodrigo lê todas. Se a sua for aprovada, ela entra no Quiz' + (eu.bonusSugestao ? ' e você ganha <b>' + pl(eu.bonusSugestao, 'ponto', 'pontos') + '</b>' + (eu.sugestoesMes ? ', em até ' + eu.sugestoesMes + ' perguntas por mês' : '') : '') + '.' + valeExtra() + '</p>' + (eu.valores.erro ? '<p>' + porErro() + '</p>' : '') + (eu.sugestoesLivresAte ? '<p><b>Sem limite até ' + porExtenso(eu.sugestoesLivresAte) + '</b>: envie quantas quiser.</p>' : '') + '<label for="tema">Tema</label><select id="tema">' + TEMAS.map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select>' + camposPergunta({correta: 'a', nivel: 'facil'}) +
       '<label for="explicacao">Por que é a certa? (opcional)</label><textarea id="explicacao" rows="3" maxlength="900"></textarea>' + campo('fonte', 'Onde está? Livro da Bíblia ou número do Catecismo (opcional, mas ajuda)', 'maxlength="200"') + camposCredito() + RECADO + '<button class="b1">Enviar a sugestão</button></form>' +
       (r.lista.length ? '<section class="carta"><h2>As que você enviou</h2>' + r.lista.map(function (x) { return '<div class="item"><span class="cresce">' + esc(x.enunciado) + (x.motivo ? '<small>' + esc(x.motivo) + '</small>' : '') + (x.erros ? '<small class="fogo">' + (x.erros.n ? 'Já pegou ' + pl(x.erros.n, 'pessoa', 'pessoas') + ': +' + pl(x.erros.pontos, 'ponto', 'pontos') + '.' : 'Ninguém errou ainda.') + (!x.erros.aberto ? '' : x.erros.ate ? ' Vale até ' + br(x.erros.ate).slice(0, 5) + '.' : ' O seu mês só começa quando ela entrar no ar.') + '</small>' : '') + (x.credito ? '<small>Aparece: enviada por ' + esc(nomeCredito(x.credito)) + '</small><button class="elo" style="padding:4px 0;font-size:14px" data-tirarcredito="' + esc(x.id) + '">Tirar o meu nome</button>' : '') + '</span><span class="selo">' + ({Enviada: 'Recebida', 'Em conferência': 'Em revisão', Aprovada: 'Aprovada!', Recusada: 'Não foi desta vez'}[x.situacao] || x.situacao) + (x.pontos ? ' +' + x.pontos : '') + '</span></div>'; }).join('') + '</section>' : '') + VOLTAR);
     if (aviso) recado(aviso, true);
@@ -1835,7 +1853,7 @@ document.addEventListener('submit', function (ev) {
     if (a === 'codigoEmail') return pedir(a, {apelido: v('quem')}).then(function () { telaCodigo('pediu'); });
     if (a === 'amigoPedir') return pedir(a, {apelido: v('amigo')}).then(function (r) { return telaAmigos('', r.aceito ? 'Agora vocês são amigos de Quiz!' : 'Pedido enviado. Agora falta ele aceitar.'); });
     if (a === 'contarProblema') return pedir(a, {texto: v('texto'), tela: onde, aparelho: aparelho()}).then(function () { mostrar('<section class="carta"><h2>Recado enviado</h2><p>Obrigado! O Padre Rodrigo vai ler.</p><button class="b1" data-v="' + (eu ? 'inicio' : 'entrada') + '">Voltar ao Quiz</button></section>'); });
-    if (a === 'sugerir') return pedir(a, {pergunta: Object.assign(lerPergunta(), {tema: v('tema')}), credito: ($('[name=credito]:checked') || {}).value || '', instagram: v('instagramMeu')}).then(function () { return telaSugerir('Sugestão enviada. Obrigado!'); });
+    if (a === 'sugerir') return pedir(a, {pergunta: Object.assign(lerPergunta(), {tema: v('tema')}), credito: ($('[name=credito]:checked') || {}).value || '', instagram: v('instagramMeu')}).then(function () { return telaSugerir('Sugestão enviada. Obrigado!' + (eu.sugestoesLivresAte ? ' Se quiser, já pode enviar outra.' : '')); });
     if (a === 'admSugestao') return pedir(a, {id: f.dataset.id, decisao: 'aprovar', missao: v('missao'), pergunta: lerPergunta(), comCredito: v('comCredito')}).then(function () { return telaSugestoes('Enviada para conferência. Agora o Claude confere e mostra ao senhor na conversa do projeto.'); });
     if (a === 'mudarCadastro') { var fe = lerFe(); if (eu.menor) { fe.redeOk = v('redeOk'); fe.responsavelOk = v('respRede'); } return pedir(a, fe).then(function () { return pedir('inicio'); }).then(function (r) { eu = r; telaMeu('Cadastro salvo.'); }); }
     if (a === 'mudarEmail') return pedir(a, {email: v('email'), senha: v('senhaEmail')}).then(function (r) { eu.temEmail = r.temEmail; telaMeu('E-mail guardado.'); });
