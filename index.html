@@ -55,13 +55,30 @@ body[data-luz=aurora] .dia i{background:#fff}body[data-luz=aurora][data-cor=verm
 /* CAPA DO DIA (pedido dele, 30/12/2026, 9h): em 31/12 e 1º/1, Nossa Senhora com o Menino e os fogos do Ano Novo no lugar da manjedoura. Fora dos dias marcados em CAPAS, nada muda. */
 body[data-capa=mae] header{background:#1c1a55}
 body[data-capa=mae] header::before{background:url(capa-mae.jpg) 100% 100%/cover no-repeat}
+body[data-capa=mae] .faixa{min-height:352px}body[data-capa=mae].jogando .faixa{min-height:48px}
 body[data-capa=mae] .faixa>div:first-child{max-width:186px}
 body[data-capa=mae] .faixa::before{width:300px;background:radial-gradient(closest-side,rgba(38,16,66,.5),rgba(38,16,66,.3) 55%,transparent)}
 body[data-capa=mae] .dia,body[data-capa=mae] .faixa time{background:rgba(38,16,66,.62);white-space:nowrap}body[data-capa=mae] .faixa time{font-size:13px;padding:2px 10px}
-@media (max-width:360px){body[data-capa=mae] header::before{background-position:calc(100% + 28px) 100%}}@media (max-width:340px){body[data-capa=mae] header::before{background-position:calc(100% + 56px) 100%}}
 @media (min-width:480px){body[data-capa=mae] header::before{background:url(capa-mae-larga.jpg) 50% 30%/cover no-repeat}body[data-capa=mae] .faixa>div:first-child{max-width:250px}}
+@media (min-width:480px) and (max-width:899px){body[data-capa=mae]:not(.jogando) .marca img{width:250px}}
+/* Epifania (3/1) e Batismo do Senhor (10/1/2027): as capas dos dias com missão (pedido dele, 30/12/2026, 9h02). */
+body[data-capa=epifania] header{background:#14143f}body[data-capa=batismo] header{background:#1d63a8}
+body[data-capa=epifania] header::before{background:url(capa-epifania.jpg) 50% 100%/cover no-repeat}
+body[data-capa=batismo] header::before{background:url(capa-batismo.jpg) 50% 100%/cover no-repeat}
+body[data-capa=epifania] .faixa{min-height:340px}body[data-capa=batismo] .faixa{min-height:385px}body[data-capa=epifania].jogando .faixa,body[data-capa=batismo].jogando .faixa{min-height:48px}
+body[data-capa=epifania] .faixa::before{background:radial-gradient(closest-side,rgba(16,14,60,.45),rgba(16,14,60,.28) 55%,transparent)}
+body[data-capa=batismo] .faixa::before{background:radial-gradient(closest-side,rgba(8,50,100,.45),rgba(8,50,100,.28) 55%,transparent)}
+body[data-capa=epifania] .dia,body[data-capa=epifania] .faixa time{background:rgba(38,16,66,.62)}
+body[data-capa=batismo] .dia,body[data-capa=batismo] .faixa time{background:rgba(8,46,92,.66)}
+body[data-capa=batismo] .faixa p,body[data-capa=batismo] .faixa time{text-shadow:0 1px 4px rgba(6,38,80,.9),0 0 14px rgba(6,38,80,.6)}
+@media (min-width:430px) and (max-width:479px){body[data-capa=epifania] .faixa{min-height:370px}body[data-capa=batismo] .faixa{min-height:420px}}
+@media (min-width:480px) and (max-width:599px){body[data-capa=epifania] .faixa,body[data-capa=batismo] .faixa{min-height:450px}}
+@media (min-width:600px){body[data-capa=epifania] .faixa,body[data-capa=batismo] .faixa{min-height:352px}body[data-capa=epifania] .faixa>div:first-child,body[data-capa=batismo] .faixa>div:first-child{max-width:186px}
+body[data-capa=epifania] header::before{background:url(capa-epifania-larga.jpg) 62% 100%/cover no-repeat}body[data-capa=batismo] header::before{background:url(capa-batismo-larga.jpg) 62% 40%/cover no-repeat}}
+@media (min-width:600px) and (max-width:899px){body[data-capa=batismo] header::before{background-position-x:56%}body[data-capa=batismo]:not(.jogando) .marca img{width:240px}}
+@media (min-width:900px){body[data-capa=epifania] header::before,body[data-capa=batismo] header::before{background-position-x:50%}body[data-capa=epifania] .faixa>div:first-child,body[data-capa=batismo] .faixa>div:first-child{max-width:240px}}
 body[data-luz=aurora].jogando header{background:linear-gradient(100deg,#302c74 0,#84467f 36%,#d4694f 70%,#f5a244 100%)}body[data-luz=aurora].jogando .faixa::before{display:none}
-body[data-visual=natal].jogando header::before{display:none}body[data-visual=natal].jogando .faixa{min-height:48px}body[data-visual=natal].jogando .faixa p,body[data-visual=natal].jogando .faixa time{display:none}
+body[data-capa=batismo].jogando header{background:linear-gradient(100deg,#174a86 0,#2f7fc0 55%,#d9a441 100%)}body[data-visual=natal].jogando header::before{display:none}body[data-visual=natal].jogando .faixa{min-height:48px}body[data-visual=natal].jogando .faixa p,body[data-visual=natal].jogando .faixa time{display:none}
 .marca{display:flex;align-items:center;gap:12px}
 .marca img{width:min(100%,330px);height:auto;aspect-ratio:1000/256;display:block}.marca img+h1{position:absolute;left:-9999px}
 /* nas telas de dentro, a logo dá lugar ao botão Início, que fica no canto */.dentro .marca img{width:min(100% - 66px,330px)}
@@ -419,7 +436,8 @@ function visualNatal(iso, cor) { // cor = a função corLiturgica
 }
 // Aurora (pedido dele, 23/12/2026): na mesma cena, o céu amanhece no Dia de Natal, à 0h de Brasília, e fica assim até a véspera do Batismo do Senhor.
 // Capas com dia certo: a imagem (nome no CSS) e a frase. O nome do dia continua vindo do calendário litúrgico.
-var CAPAS = {'2026-12-31': ['mae', 'Com a Mãe de Deus, rumo ao Ano Novo!'], '2027-01-01': ['mae', 'Feliz Ano Novo, com a Mãe de Deus!']};
+var CAPAS = {'2026-12-31': ['mae', 'Com a Mãe de Deus, rumo ao Ano Novo!'], '2027-01-01': ['mae', 'Feliz Ano Novo, com a Mãe de Deus!'],
+  '2027-01-03': ['epifania', 'Uma estrela nos leva até Jesus.'], '2027-01-10': ['batismo', 'Pelo Batismo, somos filhos de Deus.']};
 function auroraNatal(iso, cor) { return visualNatal(iso, cor) && (iso.slice(5) >= '12-25' || iso.slice(5) < '02-01'); }
 // Desenhos em linha, na cor do texto do cabeçalho.
 function desenhoLiturgico(s, velas) {
@@ -1985,8 +2003,9 @@ function vestirDia(iso) { // cor, desenho e frase do dia
   var l = corLiturgica(iso), t = temaLiturgico(l, iso);
   var natal = visualNatal(iso, corLiturgica); if (natal && iso.slice(5) < '12-25' && iso.slice(5) > '12-01') { l.nome = 'Noite de Natal'; t.frase = FRASES_.estrela; t.simbolo = 'estrela'; } // pedido dele: nada de Advento a partir de 23/12
   var capa = CAPAS[iso]; if (capa) t.frase = capa[1]; document.body.dataset.capa = capa ? capa[0] : '';
-  document.body.dataset.cor = l.cor; document.body.dataset.visual = natal ? 'natal' : ''; document.body.dataset.luz = auroraNatal(iso, corLiturgica) ? 'aurora' : ''; $('#dia').textContent = l.nome; $('#frase').textContent = t.frase; $('#desenho').innerHTML = desenhoLiturgico(t.simbolo, t.velas);
-  var lo = $('#logo'), gui = lo && lo.dataset.natal && iso >= '2026-12-25' && iso <= '2027-01-01'; // pedido dele, 25/12/2026: a logo com a guirlanda até 1/1; em 2/1 volta a de sempre, sozinha
+  if (capa) natal = true; // a capa usa o alto com imagem mesmo fora do tempo do Natal
+  document.body.dataset.cor = l.cor; document.body.dataset.visual = natal ? 'natal' : ''; document.body.dataset.luz = capa || auroraNatal(iso, corLiturgica) ? 'aurora' : ''; $('#dia').textContent = l.nome; $('#frase').textContent = t.frase; $('#desenho').innerHTML = desenhoLiturgico(t.simbolo, t.velas);
+  var lo = $('#logo'), gui = lo && lo.dataset.natal && iso >= '2026-12-25' && iso <= '2026-12-30'; // pedidos dele: a logo com a guirlanda (25/12/2026) só até 30/12; com a Mãe de Deus, de 31/12 em diante, a de sempre (30/12/2026, 9h19)
   if (lo) { lo.dataset.comum = lo.dataset.comum || lo.src; if (lo.src !== (gui ? lo.dataset.natal : lo.dataset.comum)) lo.src = gui ? lo.dataset.natal : lo.dataset.comum; document.body.dataset.logo = gui ? 'guirlanda' : ''; }
   $('#data').textContent = new Intl.DateTimeFormat('pt-BR', {timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long'}).format(new Date(iso + 'T12:00:00Z'));
 }
