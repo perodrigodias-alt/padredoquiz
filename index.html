@@ -56,6 +56,7 @@ body[data-luz=aurora].jogando header{background:linear-gradient(100deg,#302c74 0
 body[data-visual=natal].jogando header::before{display:none}body[data-visual=natal].jogando .faixa{min-height:48px}body[data-visual=natal].jogando .faixa p,body[data-visual=natal].jogando .faixa time{display:none}
 .marca{display:flex;align-items:center;gap:12px}
 .marca img{width:min(100%,330px);height:auto;aspect-ratio:1000/256;display:block}.marca img+h1{position:absolute;left:-9999px}
+/* nas telas de dentro, a logo dá lugar ao botão Início, que fica no canto */.dentro .marca img{width:min(100% - 66px,330px)}
 .jogando .marca img{width:210px}body[data-logo=guirlanda] .marca img{width:190px;aspect-ratio:600/611}body[data-logo=guirlanda].jogando .marca img{width:130px}.jogando #avisoTeste{display:none}
 .marca small{display:block;font:500 13px var(--texto);color:var(--t2)}
 h1{font:700 clamp(25px,7.6vw,34px)/1.05 var(--titulo);margin:0}
@@ -676,7 +677,7 @@ var voando = 0, querCasa = false, sigaVez = 0;
 function icones(inicio) {
   if (inicio) querCasa = false;
   if ($('.carregando')) return; // enquanto a outra tela não chega, tudo fica como estava
-  var c = $('#casa'), s = $('#insta'), entrada = !!$('form[data-f=entrar]'); c.hidden = !!inicio; c.classList.toggle('indo', querCasa);
+  var c = $('#casa'), s = $('#insta'), entrada = !!$('form[data-f=entrar]'); c.hidden = !!inicio; document.body.classList.toggle('dentro', !inicio); c.classList.toggle('indo', querCasa);
   s.hidden = !!(eu && eu.perfil === 'paroco') || !!$('.op,.festa,.codigo,[data-nivel],[data-comecar],[data-dproxima],.semInsta,#tela form:not([data-f=entrar]):not([data-f=amigoPedir])'); // some nas perguntas, nos formulários e no Modo pároco, para não cobrir os botões
   document.body.classList.toggle('cominsta', !s.hidden); document.body.classList.toggle('entrando', entrada);
   if (!s.hidden && !entrada && !sigaVez && eu) { s.classList.remove('so'); sigaVez = setTimeout(function () { s.classList.add('so'); }, 6000); } // o "Siga o Padre" ao lado aparece uma vez só, por 6 segundos
