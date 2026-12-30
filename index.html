@@ -15,21 +15,22 @@
 <link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone-logo-iphone.png"><link rel="manifest" href="app.webmanifest"><meta name="apple-mobile-web-app-title" content="Padre do Quiz">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--papel:#fbf6ee;--carta:#fff;--tinta:#2a1714;--suave:#6d5450;--ouro:#b08a2e;--linha:#eadfcd;--certo:#1f6b43;--certo2:#eaf6ee;--erro:#a3271f;--erro2:#fdeeec;
+/* CORES DA LOGO (pedido dele, 30/12/2026, 8h32; aprovado às 8h40): amarelo, laranja e vermelho em tudo o que se toca, o ano todo. O tempo litúrgico continua no alto da página (--h1 a --h3, --t, --lit). */
+:root{--c:#b23b06;--c2:#fd8a03;--c3:#7d2703;--papel:#fff7e6;--carta:#fff;--tinta:#2a1714;--suave:#6d5450;--ouro:#b08a2e;--linha:#f2dfba;--certo:#1f6b43;--certo2:#eaf6ee;--erro:#a3271f;--erro2:#fdeeec;
 --titulo:Garamond,Georgia,serif;--texto:"Helvetica Neue",Arial,sans-serif;color-scheme:light}
 /* as letras do Quiz entram quando chegam, mas nunca com uma pergunta aberta: elas mudam as linhas do texto e tiram as respostas do lugar (veja vestirLetras) */
 .letras{--titulo:"Cormorant Garamond",Garamond,Georgia,serif;--texto:Jost,"Helvetica Neue",Arial,sans-serif}
 /* cores do dia: c = cor principal, h = cabeçalho, t = texto do cabeçalho */
-body{--c:#1f6b3a;--c2:#2f8a4f;--c3:#0f3d20;--h1:#2f8a4f;--h2:#1f6b3a;--h3:#0f3d20;--t:#fff6e4;--t2:#f3dcc4}
-body[data-cor=roxo]{--c:#5b2a86;--c2:#7a3fae;--c3:#351650;--h1:#7a3fae;--h2:#5b2a86;--h3:#351650}
-body[data-cor=rosa]{--c:#a8406a;--c2:#cf7499;--c3:#6f2442;--h1:#c4708f;--h2:#a8406a;--h3:#6f2442}
-body[data-cor=vermelho]{--c:#8e1b1f;--c2:#b3262b;--c3:#5e1114;--h1:#b3262b;--h2:#8e1b1f;--h3:#5e1114}
-body[data-cor=branco]{--c:#8a671a;--c2:#b98f2e;--c3:#5f460f;--h1:#fffdf6;--h2:#f7eed6;--h3:#ead7a8;--t:#3a2a10;--t2:#5d4a25}
-body[data-visual=natal]{--c:#1f3f7a;--c2:#34609f;--c3:#0f2148;--h1:#1d3568;--h2:#101f45;--h3:#070f26;--t:#fff8e8;--t2:#f0dfb4}
+body{--lit:#1f6b3a;--lit2:#2f8a4f;--h1:#2f8a4f;--h2:#1f6b3a;--h3:#0f3d20;--t:#fff6e4;--t2:#f3dcc4}
+body[data-cor=roxo]{--lit:#5b2a86;--lit2:#7a3fae;--h1:#7a3fae;--h2:#5b2a86;--h3:#351650}
+body[data-cor=rosa]{--lit:#a8406a;--lit2:#cf7499;--h1:#c4708f;--h2:#a8406a;--h3:#6f2442}
+body[data-cor=vermelho]{--lit:#8e1b1f;--lit2:#b3262b;--h1:#b3262b;--h2:#8e1b1f;--h3:#5e1114}
+body[data-cor=branco]{--lit:#8a671a;--lit2:#b98f2e;--h1:#fffdf6;--h2:#f7eed6;--h3:#ead7a8;--t:#3a2a10;--t2:#5d4a25}
+body[data-visual=natal]{--lit:#1f3f7a;--lit2:#34609f;--h1:#1d3568;--h2:#101f45;--h3:#070f26;--t:#fff8e8;--t2:#f0dfb4}
 *{box-sizing:border-box}
 body{margin:0;background:var(--papel);color:var(--tinta);font:17px/1.5 var(--texto);-webkit-text-size-adjust:100%;touch-action:manipulation}
 .caixa{max-width:560px;margin:0 auto;padding:0 18px}
-header{background:radial-gradient(120% 140% at 80% 0%,var(--h1) 0%,var(--h2) 45%,var(--h3) 100%);color:var(--t);border-bottom:4px solid var(--ouro);padding:18px 0 22px}
+header{background:radial-gradient(120% 140% at 80% 0%,var(--h1) 0%,var(--h2) 45%,var(--h3) 100%);color:var(--t);border-bottom:4px solid var(--c2);padding:18px 0 22px}
 /* Noite de Natal: a foto fica embaixo, o céu em cima, e os textos só sobre o céu. Durante as perguntas o alto encolhe. */
 body[data-visual=natal] header{position:relative;overflow:hidden;background:#070f26 url(natal.jpg) 50% 0/cover;padding-bottom:0}
 body[data-visual=natal] header::before,body[data-visual=natal] header::after{content:"";position:absolute;inset:0}
@@ -41,7 +42,7 @@ body[data-visual=natal] .faixa{align-items:flex-start;min-height:268px}
 body[data-visual=natal] #desenho{display:none}
 body[data-visual=natal] .faixa p,body[data-visual=natal] .faixa time,body[data-visual=natal] h1{text-shadow:0 1px 6px rgba(0,0,0,.7)}
 /* A aurora, do Dia de Natal em diante: a mesma cena com a luz da manhã. Em tela larga, o céu e os montes seguem para os lados. */
-body[data-luz=aurora]{--c:#90620f;--c2:#cf962c;--c3:#5f3f08;--h1:#e08a4e;--h2:#a4506e;--h3:#2e2c74;--t:#fffaf0;--t2:#ffeccd}
+body[data-luz=aurora]{--lit:#90620f;--lit2:#cf962c;--h1:#e08a4e;--h2:#a4506e;--h3:#2e2c74;--t:#fffaf0;--t2:#ffeccd}
 body[data-luz=aurora] header{background:#302a6e}
 body[data-luz=aurora] header::before{background:url(aurora.jpg) 50% 0/auto max(calc(100% + 64px),100vw) no-repeat}
 body[data-luz=aurora] header::after{display:none}
@@ -66,7 +67,7 @@ h1{font:700 clamp(25px,7.6vw,34px)/1.05 var(--titulo);margin:0}
 .abas{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}.abas button{flex:none;min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--c);background:#fff;color:var(--c);font-size:15px}.abas button[aria-pressed=true]{background:var(--c);color:#fff}
 .lugar{flex:none;width:44px;font:700 24px/1 var(--titulo);font-variant-numeric:lining-nums;color:var(--c)}.item .cresce{flex:1;min-width:0;overflow-wrap:anywhere}
 .dia{display:inline-flex;align-items:center;gap:8px;font:500 13px var(--texto);border:1px solid currentColor;border-radius:99px;padding:4px 12px;opacity:.92}
-.dia i{width:10px;height:10px;border-radius:50%;background:var(--c2);box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.dia i{width:10px;height:10px;border-radius:50%;background:var(--lit2);box-shadow:0 0 0 2px rgba(255,255,255,.7)}
 main.caixa{padding-top:16px;padding-bottom:28px}
 h2{font:700 28px/1.12 var(--titulo);font-variant-numeric:lining-nums;margin:0 0 6px}.olho{display:block;color:var(--c);font-weight:700;font-size:15px;margin-bottom:3px}
 h3{font:600 15px var(--texto);margin:22px 0 8px;color:var(--c)}
@@ -76,13 +77,13 @@ p{margin:6px 0 12px}
 label{display:block;font:500 15px var(--texto);margin:14px 0 6px}
 input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;font:17px var(--texto);padding:12px 14px;border:1.5px solid #cdbfa8;border-radius:12px;background:#fffdfa;color:var(--tinta);min-height:50px}
 textarea{resize:vertical;line-height:1.4}
-:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
 .marcar{display:flex;gap:10px;align-items:flex-start;margin:0;padding:11px 0;font-weight:400}
 .marcar input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--c)}
 button{font:600 17px var(--texto);cursor:pointer;color:inherit}
 button:disabled{opacity:.55;cursor:default}
 .b1,.b2{width:100%;border-radius:14px;padding:14px;min-height:54px;margin-top:14px}
-.b1{background:var(--c);color:#fff;border:0;border-bottom:3px solid var(--c3)}
+.b1{background:linear-gradient(180deg,#ffd21a,#fd9a0a);color:var(--tinta);border:0;border-bottom:3px solid #c75a00;font-weight:600}
 .b2{background:#fff;color:var(--c);border:1.5px solid var(--c)}
 .elo{background:none;border:0;color:var(--c);font:500 16px var(--texto);text-decoration:underline;padding:10px 0;min-height:44px;margin-right:18px}.b1+.elo,.b2+.elo{margin-top:8px}
 .peq{width:auto;min-height:44px;padding:8px 14px;margin:0;font-size:15px}
@@ -98,8 +99,8 @@ summary{cursor:pointer;padding:12px 0;font-weight:500;color:var(--c)}
 /* quadrados, como apps de celular */
 .apps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 6px;margin:6px 0 4px}
 .app{position:relative;background:none;border:0;padding:0 2px;font:500 15px/1.2 var(--texto);display:flex;flex-direction:column;align-items:center;gap:8px;min-height:100px}
-.app i{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(155deg,var(--c2),var(--c) 60%,var(--c3));box-shadow:0 3px 8px rgba(42,23,20,.22)}
-.app svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.app i{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(155deg,#ffe02e,#fd8a03);box-shadow:0 3px 8px rgba(178,59,6,.25)}
+.app svg{width:32px;height:32px;fill:none;stroke:var(--tinta);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .app em{position:absolute;top:-6px;left:calc(50% + 20px);min-width:24px;height:24px;border-radius:12px;background:#fff;border:2px solid var(--c);color:var(--c);font:700 13px/20px var(--texto);padding:0 5px}
 .item{display:flex;gap:12px;align-items:center;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--linha);padding:14px 0;font:400 16px/1.35 var(--texto)}
 .item b{font-weight:600;display:block}.item small{color:var(--suave);font-size:14px;display:block}
@@ -107,23 +108,37 @@ summary{cursor:pointer;padding:12px 0;font-weight:500;color:var(--c)}
 /* O QUE ESTÁ ABERTO TEM BOTÃO (pedido dele, 25/12/2026, 12h21): a linha inteira é o toque, e o botão diz o que fazer. O que ainda vai abrir fica apagado. */
 .abre{display:block;padding:16px 0}.abre>span{display:block}.abre b{font-size:18px}.abre .faz{display:flex;align-items:center;justify-content:center;margin-top:10px;font:600 17px/1.2 var(--texto)}
 .ainda b,.ainda .selo{color:var(--suave);font-weight:500}
+/* OS CARTÕES DAS JORNADAS (pedido dele, 30/12/2026, 8h32; aprovado às 8h40): cada uma com a cor e o desenho do seu distintivo. Começada: cor cheia, barra e "Continuar"; por começar: clara; em breve: cinza, com cadeado. */
+.jt{display:flex;align-items:center;gap:8px;margin:20px 0 10px;font:600 15px/1.2 var(--texto);color:var(--suave)}.jt::after{content:"";flex:1;height:1px;background:var(--linha)}
+.jo{display:block;width:100%;margin:0 0 12px;padding:0;overflow:hidden;text-align:left;font:400 16px/1.35 var(--texto);color:var(--tinta);background:#fff;border:1.5px solid var(--linha);border-radius:18px}
+.jo b,.jo small,.jc,.jb,.jb i{display:block}.jo b{font-weight:600;font-size:18px;line-height:1.2;overflow-wrap:anywhere}.jo small{margin-top:3px;font-size:14.5px;line-height:1.35;color:var(--suave)}
+.ja{display:flex;align-items:center;gap:12px;padding:14px}.ja>span:last-child{flex:1;min-width:0}.jm{position:relative;flex:none;width:68px;height:68px}.jm>svg{display:block;width:68px;height:68px}
+.jc{padding:12px 14px 14px}.jc small{margin:0}.jl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;font-size:15px}.jo .jl b{font-size:15px}.jb{height:12px;margin:6px 0 8px;overflow:hidden;border-radius:6px;background:var(--j0)}.jb i{height:100%;border-radius:6px;background:var(--j)}
+.jo .faz{display:flex;align-items:center;justify-content:center;margin-top:12px;font:600 17px/1.2 var(--texto)}.jo .b2{color:var(--j);border-color:var(--j)}
+.jo.on{border:2px solid var(--j)}.jo.on .ja{background:linear-gradient(120deg,var(--j),var(--j3));color:#fff}.jo.on .ja small{color:#fff}.jo.on small.jd{color:var(--j);font-weight:600}
+.jm.ja1>svg{width:76px;height:76px;margin:-4px;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff)}
+.jh{display:flex;align-items:center;gap:9px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--j0);font-size:15px;font-weight:500;line-height:1.3}.jh svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--j);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.jo.por{background:linear-gradient(120deg,var(--j0),#fff 70%);border-color:var(--j2)}.jo.por .jc{padding-top:0}.jo.por .faz{margin-top:0}
+.jo.tr{background:#f3f0ea;border:1.5px dashed #cdc4b6}.jo.tr b{color:#5f5650}.jo.tr small{color:#6b625b}.jo.tr .jm>svg:first-child{filter:grayscale(1);opacity:.38}.jo.tr .conta{color:#5f5650;font-size:22px}
+.jo.tr .cad{position:absolute;right:-4px;bottom:-4px;width:32px;height:32px;padding:5px;border:3px solid #f3f0ea;border-radius:50%;background:#5f5650;stroke:#fff}
+.jq{display:inline-block;margin-top:7px;padding:3px 11px;border:1px solid #d8d0c3;border-radius:99px;background:#fff;font:600 14px/1.4 var(--texto);color:#5f5650}
 .selo{flex:none;font:600 14px var(--texto);color:var(--c)}
 .vez{display:flex;flex-direction:column}.vez small{order:2}.conta{display:block;margin-top:4px;font:700 25px/1.2 var(--titulo);font-variant-numeric:tabular-nums lining-nums;color:var(--c)}
-.barra{height:8px;border-radius:4px;background:var(--linha);overflow:hidden;margin:4px 0 18px}.barra i{display:block;height:100%;background:var(--c);transition:width .3s}
+.barra{height:8px;border-radius:4px;background:var(--linha);overflow:hidden;margin:4px 0 18px}.barra i{display:block;height:100%;background:var(--c2);transition:width .3s}
 .pergunta{font:700 27px/1.2 var(--titulo);font-variant-numeric:lining-nums;margin:0 0 16px}
 .figura{position:relative;aspect-ratio:4/3;border:1px solid #e4dac6;border-radius:14px;overflow:hidden;background:#f3ecdf;margin:0 0 14px;display:flex;align-items:center;justify-content:center}.figura img{position:absolute;left:0;top:0;display:block;width:100%;height:100%;object-fit:cover}.figura p,.figura .b2{position:relative;z-index:1;margin:16px}.figura p{animation:aparece .2s .4s backwards}@keyframes aparece{from{opacity:0}}.figura.peq{max-width:220px;margin:0 0 10px}
 .op{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid #cdbfa8;border-radius:14px;padding:12px 14px;min-height:60px;margin-top:10px;font:500 17px/1.3 var(--texto)}
-.op span{flex:none;width:34px;height:34px;border-radius:10px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700}
-.op.certa{border-color:var(--certo);background:var(--certo2)}.op.certa span{background:var(--certo)}
-.op.errada{border-color:var(--erro);background:var(--erro2)}.op.errada span{background:var(--erro)}
+.op span{flex:none;width:34px;height:34px;border-radius:10px;background:#ffc21f;color:var(--tinta);display:grid;place-items:center;font-weight:700}
+.op.certa{border-color:var(--certo);background:var(--certo2)}.op.certa span{background:var(--certo);color:#fff}
+.op.errada{border-color:var(--erro);background:var(--erro2)}.op.errada span{background:var(--erro);color:#fff}
 .pedirdica small{display:block;font-weight:400;margin-top:2px}.dica{margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff6dc;border:1.5px solid #e0bf62}
 .pedirdica[data-nivel]:disabled{opacity:.5}.op:disabled{opacity:1}.op.fora{opacity:.55}
 /* o aviso fica na borda da opção tocada, para não empurrar as outras */
 .op{position:relative;scroll-margin:22px}.op em{position:absolute;z-index:1;right:12px;bottom:-13px;pointer-events:none;padding:3px 12px;border-radius:99px;background:var(--erro);color:#fff;font:600 14px/1.3 var(--texto)}.elo[data-op],#parar{margin-top:14px}
 /* tocou e está esperando a planilha: a letra da escolhida vira o rosto do Padre do Quiz, com o círculo girando em volta (pedido dele, 23/12/2026) */
-.op.vendo{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);box-shadow:0 0 0 2px var(--c)}
+.op.vendo{border-color:var(--c2);background:#fff4da;box-shadow:0 0 0 2px var(--c2)}
 .op.vendo span{color:transparent;position:relative;width:44px;height:44px;margin:-5px;border-radius:50%;background:var(--rosto,none) center/38px no-repeat}.op.vendo span::after,.roda{content:"";width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gira .8s linear infinite}
-.op.vendo span::after{position:absolute;inset:-4px;width:auto;height:auto;border:4px solid var(--c);border-right-color:#f28c1a;border-top-color:#f28c1a}.roda{display:inline-block;vertical-align:-3px;margin-right:10px}
+.op.vendo span::after{position:absolute;inset:-4px;width:auto;height:auto;border:4px solid #ffc21f;border-right-color:#e06a00;border-top-color:#e06a00}.roda{display:inline-block;vertical-align:-3px;margin-right:10px}
 @keyframes gira{to{transform:rotate(360deg)}}
 .volta{margin-top:18px;border-top:1px solid var(--linha);padding-top:14px}
 .volta strong{font:700 26px var(--titulo)}
@@ -136,7 +151,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:500;color:var(--c)}
 .est{color:var(--ouro);font-size:18px;letter-spacing:2px}
 /* colocação: uma linha por pessoa, no modelo que ele mandou (23/12/2026) */
 .rk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;border-top:1px solid var(--linha);padding:14px 0 10px}
-.rk.eu{background:color-mix(in srgb,var(--c) 7%,#fff);border:0;border-radius:14px;margin:4px -12px;padding-left:12px;padding-right:12px}.rk.eu+.rk{border-top:0}
+.rk.eu{background:#fff4da;border:0;border-radius:14px;margin:4px -12px;padding-left:12px;padding-right:12px}.rk.eu+.rk{border-top:0}
 .rk .lugar{width:auto;min-width:30px;font-size:28px;line-height:1.05}
 .junto{white-space:nowrap}.mj{position:relative;display:inline-block;width:.96em;height:.96em;min-width:21px;min-height:21px;margin:0 0 0 5px;font-size:inherit;padding:0;border:0;border-radius:50%;background:none;vertical-align:-.16em}.mj svg{display:block;width:100%;height:100%}.mj::after{content:"";position:absolute;inset:-12px}.selao svg{width:118px;height:118px;margin-bottom:6px}
 .quem{overflow-wrap:anywhere;font-weight:600;line-height:1.3}.quem small,.pts small{display:block;font:400 14px/1.35 var(--texto);color:var(--suave)}.quem small.fogo,.item small.fogo{color:#8a5600;font-weight:500}
@@ -156,7 +171,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:500;color:var(--c)}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;line-height:1.3}.bar b{font-weight:600;font-variant-numeric:tabular-nums}.bar small{color:var(--suave);font-size:14px}.bar .ok{color:var(--certo);white-space:nowrap}.bar p{grid-column:1/3;height:10px;margin:0}.bar p.cem{border-radius:4px;background:color-mix(in srgb,var(--c) 14%,#fff)}.bar p i{display:block;height:100%;background:var(--c);border-radius:0 4px 4px 0}
 .tab{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}.tab th,.tab td{padding:7px 0 7px 8px;border-top:1px solid var(--linha);text-align:right;font-weight:400}.tab th:first-child,.tab td:first-child{padding-left:0;text-align:left}.tab thead th{border:0;color:var(--suave)}
 /* o lugar da pessoa, logo na entrada */
-.aviso{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 4px;padding:12px 14px;text-align:left;font:400 16px/1.35 var(--texto);color:var(--tinta);background:linear-gradient(100deg,#fff9e6,#ffecb8);border:1.5px solid #e0bf62;border-radius:14px}
+.aviso{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 4px;padding:12px 14px;text-align:left;font:400 16px/1.35 var(--texto);color:var(--tinta);background:linear-gradient(100deg,#fff6cf,#ffe08a);border:1.5px solid #fdb52a;border-radius:14px}
 .aviso span{flex:1;min-width:0}.aviso b{font-weight:600}.aviso small{display:block;margin-top:2px;font-size:15px;font-weight:500;color:#7a4b00}.aviso .sl{flex:none;width:48px;height:48px;margin:0;font-size:19px}.aviso .sl.outro{border-color:var(--c3);background:linear-gradient(145deg,var(--c2),var(--c));color:#fff}
 .aviso::after{content:"";flex:none;width:9px;height:9px;border:solid #8a5600;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
 /* instalar o aplicativo: na primeira tela e no alto do início */
@@ -195,7 +210,7 @@ a.app{color:inherit;text-decoration:none;text-align:center}
 .bolas{display:flex;align-items:center;justify-content:center;margin:0;padding:26px 0 0}
 .bolas i{flex:none;position:relative;width:clamp(38px,11.5vw,50px);height:clamp(38px,11.5vw,50px);border-radius:50%;display:grid;place-items:center;font:700 25px/1 var(--titulo);font-variant-numeric:lining-nums;background:#f3ecdf;border:2.5px solid #dccfb8;color:#8d7c6c}
 .bolas i svg{width:62%;height:62%;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
-.bolas i.a{background:#fff;border-color:var(--c);color:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 20%,transparent)}
+.bolas i.a{background:#fff;border-color:var(--c2);color:#8a4300;box-shadow:0 0 0 5px color-mix(in srgb,var(--c2) 24%,transparent)}
 .bolas i.c{background:var(--certo);border-color:var(--certo);color:#fff}.bolas i.e{background:var(--erro);border-color:var(--erro);color:#fff}
 .bolas i.v{background:#fff;border-color:var(--erro);color:var(--erro);box-shadow:0 0 0 5px color-mix(in srgb,var(--erro) 16%,transparent)}
 .bolas i b{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font:700 15px/1 var(--texto);color:var(--certo)}.bolas i.e b,.bolas i.v b{color:var(--erro)}
@@ -215,7 +230,7 @@ a.app{color:inherit;text-decoration:none;text-align:center}
 .pedirdica.tranca .cad{width:19px;height:19px;margin:-3px 7px 0 0;vertical-align:middle}.pedirdica.tranca:disabled{opacity:1;color:#75665a;background:var(--papel);border-color:#dccfb8}.pedirdica.tranca small{color:#75665a}
 /* Desafio da Virada (pedido dele, 28/12/2026): o relógio tem lugar fixo, para nada sair do lugar enquanto o tempo corre */
 .placarD{display:flex;align-items:center;justify-content:space-between;gap:12px;height:62px;margin:4px 0}.placarD>span:first-child{font-weight:500;line-height:1.2}.placarD b{font:700 34px/1 var(--titulo);font-variant-numeric:tabular-nums lining-nums;color:var(--c);vertical-align:-2px}
-#relogio{flex:none;width:92px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--c);border-radius:14px;background:#fff}#relogio b{font-size:32px}#relogio small{font-size:12px;line-height:1.1;color:var(--suave)}
+#relogio{flex:none;width:92px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--c2);border-radius:14px;background:#fff}#relogio b{font-size:32px}#relogio small{font-size:12px;line-height:1.1;color:var(--suave)}
 #relogio.pouco{border-color:var(--erro);background:var(--erro2)}#relogio.pouco b,#relogio.pouco small{color:#7a1518}#relogio.parou{opacity:.5}.desafio .barra i{transition:none}.desafio .barra{margin-bottom:14px}
 .entendi{margin:12px 0 0;padding:14px;border:1.5px solid #e0bf62;border-radius:14px;background:#fff6dc;font-weight:500}
 /* parabéns pela pergunta aprovada: as cores da logo, confete, o rosto pulando, os pontos contando e o quadro subindo (estilo aprovado por ele, 23/12/2026) */
@@ -473,7 +488,7 @@ function arteBlocos_(g, blocos, y0, e, W, pintar) {
       if (pintar) {
         arteCaixa_(g, M, y, L, h, 30 * e); g.fillStyle = certa ? '#eaf6ee' : '#fffdfa'; g.fill();
         if (certa) { g.strokeStyle = '#1f6b43'; g.lineWidth = 8; g.stroke(); }
-        arteCaixa_(g, M + 22 * e, y + (h - cx) / 2, cx, cx, 22 * e); g.fillStyle = certa ? '#1f6b43' : arteCor_('--c'); g.fill();
+        arteCaixa_(g, M + 22 * e, y + (h - cx) / 2, cx, cx, 22 * e); g.fillStyle = certa ? '#1f6b43' : arteCor_('--lit'); g.fill();
         g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(certa ? '✓' : marca, M + 22 * e + cx / 2, y + h / 2 + 2);
         g.fillStyle = '#2a1714'; g.textAlign = 'left'; ls.forEach(function (l, k) { g.fillText(l, M + cx + 50 * e, y + h / 2 + (k - (ls.length - 1) / 2) * 56 * e + 2); });
         if (dir) { g.textAlign = 'right'; g.fillText(dir, M + L - 30 * e, y + h / 2 + 2); }
@@ -991,14 +1006,42 @@ function itemMissao(m) {
   if (m.descricao) l.unshift(esc(m.descricao)); if (m.fim) l.push('Aberta até ' + br(m.fim));
   if (m.novas && m.uma && (m.uma.parou || m.uma.volta)) l.push(m.uma.parou ? 'Amanhã você recomeça pela pergunta que errou' : 'Hoje você começa pela pergunta que errou');
   else if (m.novas && m.hoje && limiteDe(m)) l.push(hoje ? 'Você já fez ' + (limiteDe(m) === 1 ? 'a' : 'as ' + limiteDe(m)) + ' de hoje' : m.hoje + ' de ' + limiteDe(m) + ' feitas hoje');
-  return '<button class="item' + (hoje ? '' : ' abre') + '" data-jogar="' + esc(m.id) + '"><span><b>' + esc(m.titulo) + '</b><small>' + l.join('<br>') + '</small></span>' + (hoje ? '<span class="selo">Amanhã</span>' : m.novas ? faz(m.trilha === 'Jornadas' ? 'Entrar na Jornada' : 'Fazer o Quiz') : m.uma ? '<span class="selo">Feita</span>' : faz('Treinar', true)) + '</button>';
+  return '<button class="item' + (hoje ? '' : ' abre') + '" data-jogar="' + esc(m.id) + '"><span><b>' + esc(m.titulo) + '</b><small>' + l.join('<br>') + '</small></span>' + (hoje ? '<span class="selo">Amanhã</span>' : m.novas ? faz('Fazer o Quiz') : m.uma ? '<span class="selo">Feita</span>' : faz('Treinar', true)) + '</button>';
 }
 function breve(trilha, menos) { return (eu.emBreve || []).filter(function (m) { return m.trilha === trilha && m !== menos; }).map(function (m) { return '<div class="item' + (m.abreEm ? '' : ' ainda') + '"><span class="cresce"><b>' + esc(m.titulo) + '</b><small>' + esc(m.descricao) + '</small>' + (m.abreEm ? vaiAbrir(m) : '') + '</span>' + (m.abreEm ? '' : '<span class="selo">Em breve</span>') + '</div>'; }).join(''); }
-function cartaoJornadas(r) { var l = r.missoes.filter(function (m) { return m.trilha === 'Jornadas'; }).map(itemMissao).join('') + breve('Jornadas', chamada()); return l ? '<section class="carta"><h2>Jornadas</h2><p class="leve">Crescem aos poucos. Volte para responder às novas.</p>' + l + (temJornada(r) ? '<button class="elo" data-aba="missao">Ver a colocação de cada Jornada</button>' : '') + '</section>' : ''; }
+// AS JORNADAS (pedido dele, 30/12/2026): a cor e o desenho de cada uma são os do seu distintivo: cor, cor mais escura, fundo claro, contorno e quantas certas ele pede. A medalha redonda é o símbolo; com a fita, o distintivo já ganho.
+var JORNADAS = [[/liturgia/i, 'jliturgia', '#7a1f3d', '#4d0f24', '#f8e9ee', '#dcb3c0', 50], [/natal/i, 'jnatal', '#1f7a4a', '#0f4a2b', '#e6f4eb', '#a9d3ba', 20], [/batizado/i, 'jbatizado', '#1d7399', '#155a78', '#e4f3f9', '#a5cfe0', 50], [/b[ií]blica/i, 'jbiblica', '#234b8a', '#142f5c', '#e8eef8', '#b0c2e0', 50], [/dogm[aá]tica/i, 'jdogma', '#4b3a8c', '#2c2059', '#eeebf8', '#c0b7e2', 50]];
+// Data já decidida por ele de uma Jornada que o servidor só anuncia 2 dias antes: até lá, o cartão trancado mostra o dia. Mudou a data na planilha? Mudar aqui também.
+var JORNADA_MARCADA = [{titulo: 'Jornada Dogmática', trilha: 'Jornadas', descricao: 'Para conhecer melhor o Catecismo da Igreja Católica.', inicio: '2027-01-11 08:00'}];
+function jeitoDa(m) { return JORNADAS.filter(function (x) { return x[0].test(m.titulo); })[0] || [0, '', '#7d2703', '#4a1701', '#fff1dc', '#e8c39a', 0]; }
+function cartaoJ(m, tipo, medalha, texto, baixo) { // tipo: on (começada), por (por começar) ou tr (trancada, que não se toca)
+  var x = jeitoDa(m), e = tipo === 'tr' ? 'div' : 'button';
+  return '<' + e + ' class="jo ' + tipo + '" style="--j:' + x[2] + ';--j3:' + x[3] + ';--j0:' + x[4] + ';--j2:' + x[5] + '"' + (tipo === 'tr' ? '' : ' data-jogar="' + esc(m.id) + '"') + '><span class="ja">' + medalha + '<span><b>' + esc(m.titulo) + '</b>' + (m.descricao ? '<small>' + esc(m.descricao) + '</small>' : '') + texto + '</span></span>' + (baixo ? '<span class="jc">' + baixo + '</span>' : '') + '</' + e + '>';
+}
+function simbolo(m, ganhou, mais) { var x = jeitoDa(m); return '<span class="jm' + (ganhou ? ' ja1' : '') + '">' + pin(x[1], !ganhou) + (mais || '') + '</span>'; }
+function comecou(m) { return m.novas < m.total || m.hoje > 0 || m.certas > 0 || !!(m.uma && (m.uma.parou || m.uma.volta)); } // quem só errou também já começou
+function cartaoAberta(m) {
+  var alvo = jeitoDa(m)[6], ate = m.fim ? 'Aberta até ' + br(m.fim) : '', hoje = fezHoje(m), lim = limiteDe(m), ganhou = alvo > 0 && m.certas >= alvo, tudo = m.certas === m.total;
+  if (!comecou(m)) return cartaoJ(m, 'por', simbolo(m), '<small>' + pl(m.total, 'pergunta', 'perguntas') + '. Vale até ' + pl(m.pontos, 'ponto', 'pontos') + (ate ? '<br>' + ate : '') + '</small>', faz('Começar a Jornada', true));
+  var certo = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.500 5.500 5.500L20 6.500"/></svg>', nota = function (t, ic) { return '<span class="jh">' + (ic || '') + '<span>' + t + '</span></span>'; };
+  var fim = hoje ? (m.uma && m.uma.parou ? nota('Amanhã você recomeça pela pergunta que errou.') : nota('Você já fez ' + (lim === 1 ? 'a' : 'as ' + lim) + ' de hoje. Amanhã tem mais!', certo)) :
+    m.novas ? (m.uma && m.uma.volta ? nota('Hoje você começa pela pergunta que errou.') : '') + faz('Continuar a Jornada') : m.uma ? nota(tudo ? 'Jornada feita!' : 'Você já fez todas as que estão abertas.', certo) : faz('Treinar', true);
+  return cartaoJ(m, 'on', simbolo(m, ganhou), '', '<span class="jl"><b>' + m.certas + ' de ' + m.total + ' certas' + (tudo ? ': completa!' : '') + '</b>' + (m.novas && lim && !hoje ? '<span>' + m.hoje + ' de ' + lim + ' hoje</span>' : '') + '</span><span class="jb"><i style="width:' + (m.total ? m.certas / m.total * 100 : 0).toFixed(1) + '%"></i></span>' +
+    (alvo ? '<small' + (ganhou ? ' class="jd">Distintivo conquistado!' : '>' + (alvo - m.certas === 1 ? 'Falta 1 certa' : 'Faltam ' + (alvo - m.certas) + ' certas') + ' para o distintivo') + '</small>' : '') + (ate ? '<small>' + ate + '</small>' : '') + fim);
+}
+function cartaoTrancada(m) { return cartaoJ(m, 'tr', simbolo(m, false, '<svg class="cad" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 11V8a4.500 4.500 0 0 1 9 0v3"/><path d="M5.500 11h13v9h-13z" fill="#fff"/></svg>'), m.abreEm ? vaiAbrir(m) : '<span class="jq">' + (m.inicio ? 'Abre em ' + br(m.inicio).slice(0, 5) + (m.inicio.slice(11, 13) ? ', às ' + Number(m.inicio.slice(11, 13)) + 'h' : '') : 'Em breve') + '</span>'); }
+function listaJornadas(r, menos) { // primeiro as começadas (as que ainda têm o que fazer hoje antes), depois as por começar e as trancadas
+  var l = r.missoes.filter(function (m) { return m.trilha === 'Jornadas'; }), tr = (r.emBreve || []).filter(function (m) { return m.trilha === 'Jornadas'; }), on = l.filter(comecou), vale = function (m) { return m.novas && !fezHoje(m); };
+  tr = JORNADA_MARCADA.filter(function (x) { return r.hoje < x.inicio.slice(0, 10) && !l.concat(tr).some(function (m) { return m.titulo === x.titulo; }); }).concat(tr).filter(function (m) { return m !== menos; });
+  tr = tr.filter(function (m) { return m.inicio; }).concat(tr.filter(function (m) { return !m.inicio; }));
+  var parte = function (t, x) { return x.length ? '<div class="jt">' + t + '</div>' + x.join('') : ''; };
+  return parte('Continue de onde parou', on.filter(vale).concat(on.filter(function (m) { return !vale(m); })).map(cartaoAberta)) + parte('Para começar', l.filter(function (m) { return !comecou(m); }).map(cartaoAberta)) + parte('Em breve', tr.map(cartaoTrancada));
+}
+function cartaoJornadas(r) { var l = listaJornadas(r, chamada()); return l ? '<section class="carta"><h2>Jornadas</h2><p class="leve" style="margin:0">Crescem aos poucos. Volte para responder às novas.</p>' + l + (temJornada(r) ? '<button class="elo" data-aba="missao">Ver a colocação de cada Jornada</button>' : '') + '</section>' : ''; }
 function telaMissoes() {
   var t = {}; (eu.emBreve || []).forEach(function (m) { t[m.trilha] = []; }); eu.missoes.forEach(function (m) { (t[m.trilha] = t[m.trilha] || []).push(m); });
   mostrar('<section class="carta"><h2>Missões</h2>' + (Object.keys(t).map(function (k) {
-    return '<h3>' + (k === 'Jornadas' ? k : 'Missão ' + esc(k)) + '</h3>' + t[k].map(itemMissao).join('') + breve(k);
+    return '<h3>' + (k === 'Jornadas' ? k : 'Missão ' + esc(k)) + '</h3>' + (k === 'Jornadas' ? listaJornadas(eu) : t[k].map(itemMissao).join('') + breve(k));
   }).join('') || '<p>Ainda não há missão aberta.</p>') + RECADO + VOLTAR + '</section>');
 }
 
