@@ -259,6 +259,11 @@ a.app{color:inherit;text-decoration:none;text-align:center}
 .placarD{display:flex;align-items:center;justify-content:space-between;gap:12px;height:62px;margin:4px 0}.placarD>span:first-child{font-weight:500;line-height:1.2}.placarD b{font:700 34px/1 var(--titulo);font-variant-numeric:tabular-nums lining-nums;color:var(--c);vertical-align:-2px}
 #relogio{flex:none;width:92px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--c2);border-radius:14px;background:#fff}#relogio b{font-size:32px}#relogio small{font-size:12px;line-height:1.1;color:var(--suave)}
 #relogio.pouco{border-color:var(--erro);background:var(--erro2)}#relogio.pouco b,#relogio.pouco small{color:#7a1518}#relogio.parou{opacity:.5}.desafio .barra i{transition:none}.desafio .barra{margin-bottom:14px}
+/* recorde (pedidos dele, 31/12/2026, 9h04 e 9h05): nas cores da logo; o brilho passa por cima e não tira nada do lugar */
+.desafio .recorde{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;margin:14px 0;padding:14px 16px;border-radius:16px;text-align:left;color:#2a1714;background:linear-gradient(120deg,#ffe27a,#ffc63d 45%,#ff9a2e)}
+.recorde svg{flex:none;width:58px;height:58px}.recorde div{min-width:0;flex:1}.recorde small{display:block;font:600 15px/1.2 var(--texto)}.recorde b{display:block;margin:3px 0 2px;font:700 23px/1.12 var(--titulo);overflow-wrap:anywhere}
+.recorde span{display:block;font:500 17px/1.2 var(--texto)}.recorde i{margin-right:1px;font:700 27px/1 var(--titulo);font-variant-numeric:lining-nums}
+.recorde::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);transform:translateX(-120%);animation:brilho 5.500s 1s ease-in-out infinite}@keyframes brilho{0%,62%{transform:translateX(-120%)}100%{transform:translateX(320%)}}
 .entendi{margin:12px 0 0;padding:14px;border:1.5px solid #e0bf62;border-radius:14px;background:#fff6dc;font-weight:500}
 /* parabéns pela pergunta aprovada: as cores da logo, confete, o rosto pulando, os pontos contando e o quadro subindo (estilo aprovado por ele, 23/12/2026) */
 .festa{position:relative;overflow:hidden;border-radius:20px;padding:26px 20px 22px;margin-bottom:16px;text-align:center;color:#2a1714;background:linear-gradient(170deg,#ffe27a,#ffc63d 38%,#ff9a2e 78%,#ff7a00)}
@@ -1283,20 +1288,27 @@ function lembraDesafio(o) { guarda.por('quizDesafio', o ? JSON.stringify(Object.
 function lidoDesafio() { try { var o = JSON.parse(guarda.ler('quizDesafio')); return o.a === eu.apelido ? o : {}; } catch (e) { return {}; } }
 function diaCurto(iso) { var d = Number(iso.slice(8, 10)); return (d === 1 ? '1º' : d) + '/' + Number(iso.slice(5, 7)); }
 function seguidos(n) { return pl(n, 'acerto seguido', 'acertos seguidos'); }
+// RECORDE (pedidos dele, 31/12/2026, 9h04 e 9h05): "Fulaninho x respostas corretas", na tela inicial, "para estimular", e nas telas do Desafio. Vem pronto do servidor, com o nome como na colocação; sem ele, nada aparece.
+var TACA = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#2a1714"/><path d="M21.500 19.500h-6.300c0 8 2.600 11.800 8.300 12.800M42.500 19.500h6.300c0 8-2.600 11.800-8.300 12.800" fill="none" stroke="#f3b526" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.500 15h23v12.500c0 7.200-4.700 12.500-11.500 12.500s-11.500-5.300-11.500-12.500z" fill="#ffd54a"/><path d="M29.800 39h4.400v6h-4.400z" fill="#f3b526"/><rect x="22.500" y="44.500" width="19" height="5" rx="1.600" fill="#ffd54a"/><path d="m32 19 2.200 4.700 5.100.6-3.800 3.500 1 5-4.500-2.500-4.500 2.500 1-5-3.800-3.500 5.100-.6z" fill="#2a1714"/></svg>';
+function recordeDesafio(d) {
+  var x = d.recorde; if (!x) return '';
+  return '<div class="recorde">' + TACA + '<div><small>' + (x.eu ? 'O recorde é seu!' : 'Recorde até agora') + '</small><b>' + arroba(x.apelido) + '</b><span><i>' + x.acertos + '</i> ' + (x.acertos === 1 ? 'resposta correta' : 'respostas corretas') + '</span></div></div>' +
+    (!x.eu && d.acertos === x.acertos ? '<p class="leve">Você também chegou a ' + d.acertos + '. O recorde fica com quem chegou primeiro.</p>' : '');
+}
 function cartaoDesafio() {
   var d = eu.desafio; if (!d) return '';
   return '<section class="carta desafio"><small class="olho">Só em ' + diaCurto(d.inicio) + ' e ' + diaCurto(d.fim) + '</small><h2>' + esc(d.titulo) + '</h2>' + (
     !d.aberto ? '<p>Até onde você consegue ir sem errar?</p>' + vaiAbrir(d) + '<button class="b2" data-v="desafio">Ver como vai ser</button>' :
-    d.feito ? '<p>' + (d.acertos ? 'Você chegou a <b>' + seguidos(d.acertos) + '</b> e ganhou ' + pl(d.pontos, 'ponto', 'pontos') + '.' : 'Você já participou. Obrigado!') + '</p><button class="b2" data-aba="missoes">Ver a colocação</button>' + (d.acertos ? '<button class="elo" data-arte="virada">Compartilhar</button>' : '') :
-    d.comecou ? '<p>Você está com <b>' + seguidos(d.acertos) + '</b>. Continue até as 23h59 de ' + diaCurto(d.fim) + '.</p><button class="b1" data-v="desafio">Continuar o Desafio</button>' :
-    '<p>Até onde você consegue ir sem errar? É uma tentativa só.</p><button class="b1" data-v="desafio">Ver as regras</button><p class="leve" style="margin:10px 0 0">Vale até as 23h59 de ' + diaCurto(d.fim) + '.</p>') + '</section>';
+    d.feito ? '<p>' + (d.acertos ? 'Você chegou a <b>' + seguidos(d.acertos) + '</b> e ganhou ' + pl(d.pontos, 'ponto', 'pontos') + '.' : 'Você já participou. Obrigado!') + '</p>' + recordeDesafio(d) + '<button class="b2" data-aba="missoes">Ver a colocação</button>' + (d.acertos ? '<button class="elo" data-arte="virada">Compartilhar</button>' : '') :
+    d.comecou ? '<p>Você está com <b>' + seguidos(d.acertos) + '</b>. Continue até as 23h59 de ' + diaCurto(d.fim) + '.</p>' + recordeDesafio(d) + '<button class="b1" data-v="desafio">Continuar o Desafio</button>' :
+    recordeDesafio(d) + '<p>Até onde você consegue ir sem errar? É uma tentativa só.</p><button class="b1" data-v="desafio">Ver as regras</button><p class="leve" style="margin:10px 0 0">Vale até as 23h59 de ' + diaCurto(d.fim) + '.</p>') + '</section>';
 }
 function telaDesafio() {
   var d = eu.desafio, l = lidoDesafio(); if (!d) return telaInicio(); if (d.feito) return telaFimDesafio(d);
   if (d.comecou) return mostrar('<section class="carta desafio semInsta"><small class="leve">' + esc(d.titulo) + '</small><h2>' + (d.acertos ? 'Você está com ' + seguidos(d.acertos) : 'Você já começou') + '</h2>' +
-    (l.k || l.r ? '<p>A próxima pergunta está guardada. O tempo só começa quando ela aparecer.</p>' : d.restam ? '<p>Você saiu no meio de uma pergunta. Agora vem outra, do mesmo nível.</p><p><b>' + (d.restam === 1 ? 'Esta é a última vez que você pode voltar assim.' : 'Você ainda pode voltar assim ' + d.restam + ' vezes, contando esta.') + '</b></p>' : '<p>Você já voltou ' + d.voltas + ' vezes no meio de uma pergunta. Por isso, o Desafio termina aqui, e os seus pontos estão guardados.</p>') +
+    (l.k || l.r ? '<p>A próxima pergunta está guardada. O tempo só começa quando ela aparecer.</p>' : d.restam ? '<p>Você saiu no meio de uma pergunta. Agora vem outra, do mesmo nível.</p><p><b>' + (d.restam === 1 ? 'Esta é a última vez que você pode voltar assim.' : 'Você ainda pode voltar assim ' + d.restam + ' vezes, contando esta.') + '</b></p>' : '<p>Você já voltou ' + d.voltas + ' vezes no meio de uma pergunta. Por isso, o Desafio termina aqui, e os seus pontos estão guardados.</p>') + recordeDesafio(d) +
     RECADO + '<button class="b1" data-dabrir>' + (l.k || l.r || d.restam ? 'Continuar' : 'Ver o resultado') + '</button><button class="elo" data-v="inicio">Agora não</button></section>');
-  mostrar('<section class="carta desafio semInsta"><h2>' + esc(d.titulo) + '</h2><p>Até onde você consegue ir sem errar?</p><ol class="passos">' +
+  mostrar('<section class="carta desafio semInsta"><h2>' + esc(d.titulo) + '</h2>' + recordeDesafio(d) + '<p>Até onde você consegue ir sem errar?</p><ol class="passos">' +
     ['<b>Uma pergunta depois da outra.</b> São de todos os temas do Quiz. As ' + d.faceis + ' primeiras são fáceis. Depois, o nível é sorteado.',
       '<b>Sem dica e sem segunda chance.</b> Responda só com o que você sabe.',
       '<b>' + d.tempo + ' segundos para cada pergunta.</b> Se o tempo acabar, conta como erro. Entre uma pergunta e outra, o tempo não corre.',
@@ -1315,7 +1327,7 @@ function abreDesafio(b) { // começar, ou continuar de onde parou
   }, 'Preparando…');
 }
 function anotaDesafio(r) {
-  var d = eu.desafio; if (d) Object.assign(d, {comecou: true, feito: !!r.fim, acertos: r.acertos, pontos: r.pontos, restam: r.voltas}); jogou = true;
+  var d = eu.desafio; if (d) Object.assign(d, {comecou: true, feito: !!r.fim, acertos: r.acertos, pontos: r.pontos, restam: r.voltas}, r.recorde ? {recorde: r.recorde} : {}); jogou = true;
   aberta = {desafio: r, t: {titulo: r.titulo, perguntas: r.pergunta ? [r.pergunta] : []}, i: 0}; lembraDesafio(r.fim ? null : {k: r.chave});
 }
 function placarDesafio(r) { return '<b>' + r.acertos + '</b> ' + (r.acertos === 1 ? 'acerto seguido' : 'acertos seguidos'); }
@@ -1361,10 +1373,10 @@ var FIM_DESAFIO = {errou: 'Foi até onde deu, com o que você sabe hoje. Obrigad
 function telaFimDesafio(r) {
   r = rd.fim = r || rd.fim;
   mostrar('<section class="carta desafio semInsta" style="text-align:center"><small class="leve">' + esc(r.titulo) + '</small><h2>' + (r.acertos ? 'Você chegou a ' + seguidos(r.acertos) + '!' : 'Valeu participar!') + '</h2>' + (r.acertos ? '<div class="numeros" style="grid-template-columns:1fr 1fr;margin:18px 0"><div><b>' + r.acertos + '</b><span>' + (r.acertos === 1 ? 'acerto seguido' : 'acertos seguidos') + '</span></div><div><b>' + r.pontos + '</b><span>pontos nas Missões</span></div></div>' : '') +
-    '<p>' + (FIM_DESAFIO[r.motivo] || 'Obrigado por participar!') + '</p><button class="b1" data-aba="missoes">Ver a colocação</button>' + (r.acertos ? '<button class="b2" data-arte="virada">Compartilhar</button>' : '') + '<button class="elo" data-v="inicio">Voltar ao início</button></section>' + convite());
+    '<p>' + (FIM_DESAFIO[r.motivo] || 'Obrigado por participar!') + '</p>' + recordeDesafio(r) + '<button class="b1" data-aba="missoes">Ver a colocação</button>' + (r.acertos ? '<button class="b2" data-arte="virada">Compartilhar</button>' : '') + '<button class="elo" data-v="inicio">Voltar ao início</button></section>' + convite());
 }
 function arteVirada() {
-  var r = rd.fim && $('.numeros') && !/^Olá/.test($('#tela h2').textContent) ? rd.fim : eu.desafio, daTela = r === rd.fim;
+  var daTela = !!(rd.fim && $('.desafio.semInsta')), r = daTela ? rd.fim : eu.desafio; // da tela do fim ou do cartão da tela inicial: volta para onde estava
   return telaArte({pessoal: true, voltar: daTela ? telaFimDesafio : telaInicio, blocos: function (ap) { return [{t: 'selo', x: r.titulo}, {t: 'numero', x: String(r.acertos)}, {t: 'titulo', x: r.acertos === 1 ? 'acerto seguido' : 'acertos seguidos'}, {t: 'texto', x: (ap ? ap + ' foi' : 'Fui') + ' até aqui sem errar.'}, {t: 'convite', x: 'E você, até onde vai?'}]; }});
 }
 
@@ -1742,7 +1754,7 @@ function privacidade() { // por cima da tela, para não perder o que a pessoa j�
   var antes = document.activeElement, T = [['Quem cuida dos seus dados', 'O Padre do Quiz é um projeto pessoal e gratuito do <b>Padre Rodrigo Dias</b>, responsável pelos dados. Não há anúncios, e nada é vendido.'],
     ['O que o Quiz guarda', ['O seu @, a sua senha e o código de recuperação. A senha e o código ficam embaralhados: nem o Padre consegue ler.', 'Um e-mail, que serve só para lembrar o nome de usuário e criar outra senha.', 'Se você tem 18 anos ou mais. Não pedimos nome completo, telefone nem documento.', 'Só se você quiser: a paróquia e a pastoral. A antiga marca de servo do Santuário, de quem a tinha, continua guardada, sem uso.', 'Se você veio pelo app dos Servos do Altar e aceitou o distintivo: só que você o recebeu. O app não manda para cá o seu nome nem o seu telefone.', 'O que você faz no Quiz: os dias em que participa, respostas, pontos, amizades, o convite por onde chegou, perguntas sugeridas e problemas contados.']],
     ['Para que serve', 'Para você entrar, responder às perguntas, aparecer na colocação e recuperar a senha. Participar é escolha sua, e você pode voltar atrás quando quiser.'],
-    ['Quem vê', 'Os outros participantes só veem o seu @, os seus pontos e os seus distintivos se você ficar entre os três primeiros ou for amigo de Quiz deles. Quem é do ' + QUIZ.santuario + ' entra também numa colocação que só as pessoas de lá e o Padre veem, com os dez primeiros lugares, e pode sair dela em Meu cadastro. O seu @ também vai no convite que você mandar e, se você quiser, na pergunta que sugeriu. O Padre e a coordenação do Quiz veem ainda a colocação completa, a paróquia, a pastoral e se a pessoa é menor de 18 anos. O e-mail, só o Padre.'],
+    ['Quem vê', 'Os outros participantes só veem o seu @, os seus pontos e os seus distintivos se você ficar entre os três primeiros ou for amigo de Quiz deles. No Desafio da Virada, veem também o @ e os acertos de quem está com o recorde. Quem é do ' + QUIZ.santuario + ' entra também numa colocação que só as pessoas de lá e o Padre veem, com os dez primeiros lugares, e pode sair dela em Meu cadastro. O seu @ também vai no convite que você mandar e, se você quiser, na pergunta que sugeriu. O Padre e a coordenação do Quiz veem ainda a colocação completa, a paróquia, a pastoral e se a pessoa é menor de 18 anos. O e-mail, só o Padre.'],
     ['Onde fica, e até quando', 'Numa planilha fechada, na conta Google do Padre, enquanto você tiver cadastro. As cópias de segurança ficam só nessa conta. Para cuidar do Quiz, o Padre usa o Claude, um assistente da empresa Anthropic, que pode abrir a planilha. A página fica no GitHub, e as letras vêm do Google: como em qualquer site, essas empresas recebem o endereço de internet (IP) do aparelho. Todas podem guardar dados fora do Brasil.'],
     ['No seu aparelho', 'O Quiz não usa cookies nem programas que seguem você. Guarda no aparelho só a sua entrada e os avisos que você já viu.'],
     ['O que você pode fazer', 'Em Meu cadastro, você corrige ou apaga tudo sozinho. Ao apagar, saem o @, a senha, a paróquia, a pastoral, o e-mail e as amizades; as respostas e os pontos ficam sem o seu nome. Para ver o que está guardado, retirar uma autorização ou tirar dúvidas, escreva no direct do Instagram ' + linkInsta(SIGA) + ' ou use Contar um problema. Você também pode procurar a ANPD, que cuida desse direito no Brasil.'],
