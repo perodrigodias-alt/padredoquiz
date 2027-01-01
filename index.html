@@ -1107,7 +1107,7 @@ function quadro(n, deNovo) { return '<p class="leve" role="status">Carregando a 
 // AS IMAGENS VÊM ANTES DA HORA (27/12/2026, dois relatos de imagem que não apareceu). Nos dois era a primeira imagem, uns 7 minutos depois de abrir o Quiz: a ligação do celular com o site,
 // parada desde a abertura, pode já ter caído, e o pedido fica sem resposta. Por isso elas vêm logo que a pessoa entra e ficam na memória da página até a hora da pergunta.
 // Imagem nova em img/: pôr o nome em IMAGENS. RESERVA é um segundo caminho para os mesmos arquivos, para quando o primeiro não responde.
-var IMAGENS = ['i-01.jpg', 'i-02.jpg', 'i-03.jpg', 'i-04.jpg'], RESERVA = 'https://raw.githubusercontent.com/perodrigodias-alt/padredoquiz/main/img/', imagens = {}, trouxe = false;
+var IMAGENS = ['i-01.jpg', 'i-02.jpg', 'i-03.jpg', 'i-04.jpg', 'i-05.jpg', 'i-06.jpg', 'i-07.jpg', 'i-08.jpg'], RESERVA = 'https://raw.githubusercontent.com/perodrigodias-alt/padredoquiz/main/img/', imagens = {}, trouxe = false;
 function chegou(i) { return i.complete && i.naturalWidth > 0; }
 function buscaImagem(n, de) { // a primeira que chegar fica na memória; se a pergunta já estiver na tela sem a imagem, entra ali
   var c = window.AbortController && new AbortController(), t = setTimeout(function () { if (c) c.abort(); }, 30000);
